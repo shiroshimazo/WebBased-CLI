@@ -1,0 +1,51 @@
+.terminal-view {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  background: var(--bg, #0b0f14);
+  overflow: hidden;
+}
+
+.terminal-host {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 16px 14px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/*
+ * FitAddon subtracts the .xterm element's own padding from its parent's border
+ * box. Mirror the host padding here and cancel it with negative margins so the
+ * fitted grid lands exactly inside the visible content area.
+ */
+.terminal-host .xterm {
+  height: 100%;
+  box-sizing: content-box;
+  margin: -12px -16px -14px;
+  padding: 12px 16px 14px;
+}
+
+/* xterm 6 scrolls through .xterm-scrollable-element; keep the legacy empty viewport out of sight. */
+.terminal-host .xterm .xterm-viewport {
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.terminal-host .xterm .xterm-scrollable-element > .scrollbar > .slider {
+  border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .terminal-host {
+    padding: 8px 10px;
+  }
+
+  .terminal-host .xterm {
+    margin: -8px -10px;
+    padding: 8px 10px;
+  }
+}
