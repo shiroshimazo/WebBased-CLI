@@ -251,7 +251,15 @@ body {
 
 /* Main layout */
 
+.workspace {
+  display: flex;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
 .app-main {
+  min-width: 0;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -264,13 +272,13 @@ body {
 }
 
 .app-main.picker-mode {
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   justify-content: safe center;
-  padding: 24px;
+  padding: clamp(16px, 3vw, 48px);
   overflow: auto;
   background:
-    radial-gradient(ellipse 640px 360px at 50% 0%, rgba(74, 222, 128, 0.075), transparent 70%),
+    radial-gradient(ellipse 640px 360px at 80% 0%, rgba(74, 222, 128, 0.075), transparent 70%),
     var(--bg);
   scrollbar-width: thin;
   scrollbar-color: #2a3b52 transparent;
@@ -659,6 +667,7 @@ body {
 
 .picker-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;

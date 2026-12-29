@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getConfig } from './api.js';
 import FolderPicker from './components/FolderPicker.jsx';
+import SidebarNav from './components/SidebarNav.jsx';
 import TerminalView from './components/TerminalView.jsx';
 
 export default function App() {
@@ -97,13 +98,16 @@ export default function App() {
           </div>
         )}
       </header>
-      <main className={projectPath ? 'app-main terminal-mode' : 'app-main picker-mode'}>
-        {projectPath ? (
-          <TerminalView token={config.token} cwd={projectPath} />
-        ) : (
-          <FolderPicker token={config.token} home={config.home} onSelect={setProjectPath} />
-        )}
-      </main>
+      <div className="workspace">
+        <SidebarNav />
+        <main className={projectPath ? 'app-main terminal-mode' : 'app-main picker-mode'}>
+          {projectPath ? (
+            <TerminalView token={config.token} cwd={projectPath} />
+          ) : (
+            <FolderPicker token={config.token} home={config.home} onSelect={setProjectPath} />
+          )}
+        </main>
+      </div>
     </div>
   );
 }
