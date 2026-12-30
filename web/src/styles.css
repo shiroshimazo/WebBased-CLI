@@ -71,6 +71,8 @@ body {
 
 .brand {
   margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   gap: 9px;

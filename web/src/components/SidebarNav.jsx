@@ -50,7 +50,7 @@ function ProjectTree({ threads, active, select, trigger, expanded = true }) {
         >
           {active === thread && (flyout ? <span className="nav-highlight" /> : <Highlight />)}
           <span className="nav-label">{thread}</span>
-          <span className="nav-status">{status}</span>
+          <span className="nav-status" data-status={status}>{status}</span>
         </motion.button>
       ))}
     </Remold.Connectors>
