@@ -21,9 +21,11 @@ export default function App({ dark, onToggleTheme }) {
     setThreads(items => items.map(item => item.name === name ? { ...item, ...changes } : item));
   }
 
-  function newSession() {
+  function newSession(command) {
     const name = `Session ${threads.length + 1}`;
-    setThreads([...threads, { name, status: 'Ready' }]);
+    setThreads([...threads, command
+      ? { name, status: 'Starting', terminal: true, command }
+      : { name, status: 'Ready' }]);
     setActive(name);
   }
 
@@ -139,13 +141,14 @@ export default function App({ dark, onToggleTheme }) {
           </button>
         </header>
         <main className="app-main">
-          {threads.map(({ name, terminal }) => (
+          {threads.map(({ name, terminal, command }) => (
             <Fragment key={name}>
-              <ComposerView active={active === name && !terminal} />
+              <ComposerView active={active === name && !terminal} clis={config.clis} onLaunch={newSession} />
               {terminal !== undefined && (
                 <TerminalView
                   token={config.token}
                   cwd={config.home}
+                  command={command}
                   active={active === name && terminal}
                   onStatus={status => updateThread(name, { status })}
                 />

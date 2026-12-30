@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { listDirectories } from './directories.js';
 import { attachTerminal } from './terminal.js';
+import { detectClis } from './clis.js';
 
 const isDev = process.argv.includes('--dev');
 const HOST = '127.0.0.1';
@@ -38,8 +39,8 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-app.get('/api/config', (req, res) => {
-  res.json({ token, home: os.homedir() });
+app.get('/api/config', async (req, res) => {
+  res.json({ token, home: os.homedir(), clis: await detectClis() });
 });
 
 app.get('/api/directories', async (req, res) => {

@@ -1,5 +1,60 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Composer } from './designme/composer/Composer';
+import { ModelPicker } from './designme/model-picker/ModelPicker';
+
+const providers = [
+  { id: 'codex', name: 'Codex', mark: 'C', color: 'var(--dm-pl)', note: 'OpenAI · Default model' },
+  { id: 'claude', name: 'Claude Code', mark: 'A', color: 'var(--dm-c1)', note: 'Anthropic · Default model' },
+  { id: 'opencode', name: 'OpenCode', mark: 'O', color: 'var(--dm-pm)', note: 'Configured model' },
+].map(provider => ({
+  ...provider,
+  speed: 0, quality: 0, cost: 0,
+  speedDetail: 'Speed unknown', qualityDetail: 'Quality unknown', costDetail: 'Cost unknown',
+}));
+
+const efforts = [
+  { label: 'Default', detail: 'Use CLI settings' },
+  { label: 'Low', detail: 'Less reasoning' },
+  { label: 'Medium', detail: 'Balanced reasoning' },
+  { label: 'High', detail: 'More reasoning' },
+];
+
+export function launchCommand(id, effort) {
+  if (!providers.some(provider => provider.id === id)) throw new Error('Unknown CLI');
+  if (id === 'opencode' || effort === 'Default') return id;
+  if (!efforts.some(item => item.label === effort)) throw new Error('Unknown effort');
+  const level = effort.toLowerCase();
+  return id === 'codex' ? `codex -c model_reasoning_effort="${level}"` : `claude --effort ${level}`;
+}
+
+function LocalModelPicker({ clis, onLaunch }) {
+  const models = providers.filter(provider => clis.includes(provider.id));
+  const [selected, setSelected] = useState(models[0]?.id);
+  const [effort, setEffort] = useState('Default');
+  if (!models.length) {
+    return <p className="status-hint" role="status">No local CLI found. Add Codex, Claude Code or OpenCode to PATH and restart Termyx.</p>;
+  }
+  const picked = models.find(model => model.id === selected) ?? models[0];
+  const configurable = picked.id !== 'opencode';
+  const level = configurable ? effort : 'Default';
+  return (
+    <div className="local-picker">
+      <ModelPicker
+        label="Model for new terminal"
+        models={models}
+        value={picked.id}
+        onValueChange={setSelected}
+        efforts={configurable ? efforts : efforts.slice(0, 1)}
+        effort={level}
+        onEffortChange={setEffort}
+        note={`Detected ${picked.name} · ${level} thinking`}
+      />
+      <button type="button" className="btn btn-secondary" onClick={() => onLaunch(launchCommand(picked.id, level))}>
+        Open {picked.name} in new terminal
+      </button>
+    </div>
+  );
+}
 
 const contexts = [
   { value: 'Pricing v4', detail: 'Figma, 6 frames', icon: 'figma' },
@@ -14,7 +69,7 @@ const samples = {
 };
 const phrase = 'Tighten the spacing on the plan cards and keep the buttons the same height'.split(' ');
 
-export default function ComposerView({ active }) {
+export default function ComposerView({ active, clis = [], onLaunch }) {
   const [context, setContext] = useState(contexts[0].value);
   const [mode, setMode] = useState('ask');
   const [files, setFiles] = useState([]);
@@ -64,6 +119,7 @@ export default function ComposerView({ active }) {
 
   return (
     <section className="composer-view" aria-label="Composer preview" hidden={!active}>
+      <LocalModelPicker clis={clis} onLaunch={onLaunch} />
       <Composer
         contexts={contexts}
         context={context}

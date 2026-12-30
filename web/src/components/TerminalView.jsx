@@ -44,7 +44,7 @@ const ENDED_LINE = '\r\n\x1b[2m[terminal session ended]\x1b[0m\r\n';
 const CONNECTION_LOST_LINE =
   '\r\n\x1b[31mConnection to the terminal server was lost.\x1b[0m \x1b[2mReload to start a new session.\x1b[0m\r\n';
 
-export default function TerminalView({ token, cwd, active, onStatus }) {
+export default function TerminalView({ token, cwd, command, active, onStatus }) {
   const hostRef = useRef(null);
   const terminal = useRef(null);
   const reportStatus = useEffectEvent(onStatus);
@@ -132,6 +132,7 @@ export default function TerminalView({ token, cwd, active, onStatus }) {
     socket.addEventListener('open', () => {
       if (disposed) return;
       sendResize();
+      if (command) send({ type: 'input', data: command + '\r' });
       reportStatus('Running');
       if (host.clientWidth) term.focus();
     });
@@ -187,7 +188,7 @@ export default function TerminalView({ token, cwd, active, onStatus }) {
       terminal.current = null;
       term.dispose();
     };
-  }, [token, cwd]);
+  }, [token, cwd, command]);
 
   return (
     <section className="terminal-view" aria-label="Terminal" hidden={!active}>
