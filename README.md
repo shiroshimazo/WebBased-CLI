@@ -1,4 +1,4 @@
-# website-cli
+# Termyx
 
 A private, local-only web terminal. Opening the site starts a PowerShell session in your home folder.
 

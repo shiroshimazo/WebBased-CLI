@@ -141,7 +141,7 @@ export default function SidebarNav({
       >
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
-          <span className="brand-name">website-cli</span>
+          <span className="brand-name">Termyx</span>
         </div>
         {action('New Session', PlusIcon)}
         {action('Search', Search01Icon)}

@@ -60,7 +60,7 @@ export default function App({ dark, onToggleTheme }) {
             <span className="status-mark" aria-hidden="true">
               &gt;_
             </span>
-            <h1 className="status-title">Starting website-cli</h1>
+            <h1 className="status-title">Starting Termyx</h1>
             <p className="status-hint">Connecting to the local server…</p>
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function App({ dark, onToggleTheme }) {
             <span className="status-mark status-mark-error" aria-hidden="true">
               !
             </span>
-            <h1 className="status-title">Couldn’t start website-cli</h1>
+            <h1 className="status-title">Couldn’t start Termyx</h1>
             <p className="status-hint">{error || 'Could not load the app configuration.'}</p>
             <button type="button" className="btn btn-primary" onClick={retry}>
               Retry

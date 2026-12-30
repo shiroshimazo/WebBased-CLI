@@ -1,4 +1,6 @@
 @import './logo-color-tokens.css';
+@import '@fontsource/departure-mono/latin-400.css';
+@import '@fontsource-variable/inter/index.css';
 
 :root {
   color-scheme: light;
@@ -6,8 +8,7 @@
   --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
   --primary-soft: color-mix(in srgb, var(--primary) 12%, transparent);
   --hover: color-mix(in srgb, var(--secondary) 80%, var(--primary));
-  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  --sans: "Inter Variable", system-ui, sans-serif;
 }
 
 :root.dark {
@@ -98,9 +99,7 @@ body {
 
 .brand-name {
   color: var(--heading);
-  font-size: 14px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font: 400 22px/1 "Departure Mono", monospace;
   white-space: nowrap;
 }
 
@@ -278,7 +277,6 @@ body {
   border-radius: 10px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-family: var(--mono);
   font-size: 15px;
   font-weight: 700;
   line-height: 1;
