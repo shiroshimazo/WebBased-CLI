@@ -99,14 +99,15 @@ export default function SidebarNav({
   }
 
   function action(name, icon) {
+    const newSession = name === 'New Session';
     return (
       <button
-        className="nav-row"
+        className={newSession ? 'nav-row nav-new-session' : 'nav-row'}
         type="button"
         aria-label={name}
         title={collapsed ? name : undefined}
         onClick={() => {
-          if (name === 'New Session') return select();
+          if (newSession) return select();
           setQuery('');
           setPanel(name);
         }}

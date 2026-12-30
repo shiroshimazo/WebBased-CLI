@@ -55,13 +55,13 @@
   --background: var(--shade-50);
   --surface: var(--shade-100);
   --border: var(--shade-300);
-  --heading: var(--shade-950);
-  --paragraph: var(--shade-700);
+  --heading: #060606;
+  --paragraph: var(--heading);
   --muted: var(--shade-600);
   --primary: var(--shade-950);
   --on-primary: var(--shade-50);
   --secondary: var(--shade-200);
-  --on-secondary: var(--shade-900);
+  --on-secondary: var(--heading);
 }
 
 /* Roles: dark theme */

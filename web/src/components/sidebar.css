@@ -1,3 +1,11 @@
+:root:not(.dark) .sidebar {
+  --surface: #F8F7FC;
+  --secondary: #EDEBEE;
+  --hover: var(--secondary);
+  --muted: var(--heading);
+  --flyout-background: var(--surface);
+}
+
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -48,8 +56,19 @@ button.nav-row {
   pointer-events: none;
 }
 
-button.nav-row:hover {
+button.nav-row:hover,
+button.nav-row.nav-new-session {
   background: var(--secondary);
+}
+
+.dark button.nav-row.nav-new-session {
+  background: #C0C0C9;
+  color: var(--shade-950);
+  outline-color: currentColor;
+}
+
+.nav-new-session .nav-icon {
+  color: inherit;
 }
 
 .nav-highlight {
@@ -183,7 +202,7 @@ button.nav-row:hover {
   max-height: calc(100dvh - 16px);
   overflow: auto;
   padding: 6px;
-  background: var(--secondary);
+  background: var(--flyout-background, var(--secondary));
   border: 1px solid var(--border);
   box-shadow: 0 12px 36px rgb(0 0 0 / 35%);
 }
