@@ -1,0 +1,79 @@
+/* Light theme */
+:root {
+  --logo-bg: #fefefe;
+  --logo-glyph: #0a0a0a;
+
+  /* Surface, top-left to bottom-right */
+  --logo-surface-1: #ffffff; /* 0% */
+  --logo-surface-2: #fdfdff; /* 22% */
+  --logo-surface-3: #ededf9; /* 50% */
+  --logo-surface-4: #dadbe8; /* 50% */
+  --logo-surface-5: #e3e3f0; /* 68% */
+  --logo-surface-6: #fbfbff; /* 88% */
+  --logo-surface-7: #ffffff; /* 100% */
+
+  /* Border, top-left to bottom-right */
+  --logo-border-start: #e2e2ee;
+  --logo-border-mid: #d6d6e6;
+  --logo-border-end: #e0e0ec;
+  --logo-highlight: rgb(255 255 255 / 0.7);
+}
+
+/* Dark theme */
+.dark {
+  --logo-bg: #000000;
+  --logo-glyph: #f4f3fc; /* chevron */
+  --logo-glyph-alt: #f2f1fb; /* underscore */
+
+  /* Surface, top-left to bottom-right */
+  --logo-surface-1: #63646c; /* 0% */
+  --logo-surface-2: #47474e; /* 9% */
+  --logo-surface-3: #212225; /* 26% */
+  --logo-surface-4: #0e0e0f; /* 37% */
+  --logo-surface-5: #010101; /* 50% */
+  --logo-surface-6: #0e0e0f; /* 66% */
+  --logo-surface-7: #37373c; /* 79% */
+  --logo-surface-8: #8d8f9d; /* 91% */
+  --logo-surface-9: #c4c6d8; /* 100% */
+
+  /* Border, top-left to bottom-right */
+  --logo-border-start: #d4d6e6; /* 0% */
+  --logo-border-soft: #7c7e89; /* 25% and 75% */
+  --logo-border-mid: #404149; /* 50% */
+  --logo-border-end: #f4f4ff; /* 100% */
+  --logo-highlight: rgb(255 255 255 / 0.03); /* upper-left half */
+}
+
+/* Shade scale, light to dark */
+:root {
+  --shade-50: #fefefe;  --shade-100: #f4f3fc; --shade-200: #ededf9;
+  --shade-300: #dadbe8; --shade-400: #c4c6d8; --shade-500: #8d8f9d;
+  --shade-600: #63646c; --shade-700: #47474e; --shade-800: #37373c;
+  --shade-900: #212225; --shade-950: #0a0a0a;
+
+  /* Roles: light theme */
+  --background: var(--shade-50);
+  --surface: var(--shade-100);
+  --border: var(--shade-300);
+  --heading: var(--shade-950);
+  --paragraph: var(--shade-700);
+  --muted: var(--shade-600);
+  --primary: var(--shade-950);
+  --on-primary: var(--shade-50);
+  --secondary: var(--shade-200);
+  --on-secondary: var(--shade-900);
+}
+
+/* Roles: dark theme */
+.dark {
+  --background: var(--shade-950);
+  --surface: var(--shade-900);
+  --border: var(--shade-700);
+  --heading: var(--shade-100);
+  --paragraph: var(--shade-400);
+  --muted: var(--shade-500);
+  --primary: var(--shade-100);
+  --on-primary: var(--shade-950);
+  --secondary: var(--shade-800);
+  --on-secondary: var(--shade-100);
+}

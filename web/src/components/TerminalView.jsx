@@ -4,32 +4,41 @@ import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import '../terminal.css';
 
-const TERMINAL_THEME = {
-  background: '#0b0f14',
-  foreground: '#e6edf3',
-  cursor: '#4ade80',
-  cursorAccent: '#0b0f14',
-  selectionBackground: 'rgba(74, 222, 128, 0.25)',
-  scrollbarSliderBackground: 'rgba(139, 152, 169, 0.28)',
-  scrollbarSliderHoverBackground: 'rgba(139, 152, 169, 0.48)',
-  scrollbarSliderActiveBackground: 'rgba(74, 222, 128, 0.55)',
-  black: '#0b0f14',
-  red: '#f87171',
-  green: '#4ade80',
-  yellow: '#fbbf24',
-  blue: '#60a5fa',
-  magenta: '#c084fc',
-  cyan: '#22d3ee',
-  white: '#e6edf3',
-  brightBlack: '#627184',
-  brightRed: '#fca5a5',
-  brightGreen: '#86efac',
-  brightYellow: '#fde68a',
-  brightBlue: '#93c5fd',
-  brightMagenta: '#d8b4fe',
-  brightCyan: '#67e8f9',
-  brightWhite: '#ffffff',
-};
+function terminalTheme(host) {
+  const styles = getComputedStyle(host);
+  const color = (name) => styles.getPropertyValue(name).trim();
+  const background = color('--background');
+  const primary = color('--primary');
+  const muted = color('--muted');
+  const dark = styles.colorScheme === 'dark';
+
+  return {
+    background,
+    foreground: color('--heading'),
+    cursor: primary,
+    cursorAccent: background,
+    selectionBackground: primary + '40',
+    scrollbarSliderBackground: muted + '48',
+    scrollbarSliderHoverBackground: muted + '7a',
+    scrollbarSliderActiveBackground: primary + '8c',
+    black: color('--shade-950'),
+    white: color('--shade-100'),
+    brightBlack: muted,
+    brightWhite: color('--shade-50'),
+    red: color('--danger'),
+    green: dark ? '#4ade80' : '#15803d',
+    yellow: dark ? '#fbbf24' : '#854d0e',
+    blue: dark ? '#60a5fa' : '#1d4ed8',
+    magenta: dark ? '#c084fc' : '#7e22ce',
+    cyan: dark ? '#22d3ee' : '#0e7490',
+    brightRed: dark ? '#fca5a5' : '#dc2626',
+    brightGreen: dark ? '#86efac' : '#166534',
+    brightYellow: dark ? '#fde68a' : '#a16207',
+    brightBlue: dark ? '#93c5fd' : '#2563eb',
+    brightMagenta: dark ? '#d8b4fe' : '#9333ea',
+    brightCyan: dark ? '#67e8f9' : '#155e75',
+  };
+}
 
 const ENDED_LINE = '\r\n\x1b[2m[terminal session ended]\x1b[0m\r\n';
 const CONNECTION_LOST_LINE =
@@ -53,8 +62,14 @@ export default function TerminalView({ token, cwd }) {
       fontSize: 14,
       lineHeight: 1.25,
       scrollback: 5000,
-      theme: TERMINAL_THEME,
+      minimumContrastRatio: 4.5,
+      theme: terminalTheme(host),
     });
+    const themeObserver = new MutationObserver(() => {
+      term.options.theme = terminalTheme(host);
+    });
+    themeObserver.observe(document.documentElement, { attributeFilter: ['class'] });
+
     const fitAddon = new FitAddon();
     term.loadAddon(fitAddon);
     term.open(host);
@@ -149,6 +164,7 @@ export default function TerminalView({ token, cwd }) {
 
     return () => {
       disposed = true;
+      themeObserver.disconnect();
       resizeObserver.disconnect();
       if (resizeFrame) cancelAnimationFrame(resizeFrame);
       if (

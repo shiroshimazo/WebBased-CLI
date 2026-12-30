@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import { Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { getConfig } from './api.js';
 import FolderPicker from './components/FolderPicker.jsx';
 import SidebarNav from './components/SidebarNav.jsx';
 import TerminalView from './components/TerminalView.jsx';
 
-export default function App() {
+export default function App({ dark, onToggleTheme }) {
+  const themeLabel = dark ? 'Switch to light theme' : 'Switch to dark theme';
   const [config, setConfig] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -95,6 +98,15 @@ export default function App() {
             </button>
           </div>
         )}
+        <button
+          type="button"
+          className="btn btn-secondary theme-toggle"
+          aria-label={themeLabel}
+          title={themeLabel}
+          onClick={onToggleTheme}
+        >
+          <HugeiconsIcon icon={dark ? Sun03Icon : Moon02Icon} size={18} aria-hidden="true" />
+        </button>
       </header>
       <div className="workspace">
         <SidebarNav />
