@@ -80,6 +80,10 @@ button.nav-row.nav-new-session {
   outline-color: currentColor;
 }
 
+.nav-new-session {
+  font-weight: 600;
+}
+
 .nav-new-session .nav-icon {
   color: inherit;
 }
@@ -117,6 +121,7 @@ button.nav-row.nav-new-session {
 }
 
 .nav-status[data-status="Running"] {
+  font-weight: 600;
   color: #155DFC;
   background: #8EC5FF;
   padding: 2px 6px;
@@ -131,7 +136,7 @@ button.nav-row.nav-new-session {
   margin: 0;
   padding: 18px 8px 6px;
   color: var(--muted);
-  font: 600 11px var(--sans);
+  font: 400 11px var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
