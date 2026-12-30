@@ -132,7 +132,7 @@ export default function SidebarNav({
         aria-label="Workspace"
         data-collapsed={collapsed}
         initial={false}
-        animate={{ width: collapsed ? 56 : 272 }}
+        animate={{ width: collapsed ? 56 : 230 }}
         onKeyDown={(event) => {
           if (event.key !== 'Escape') return;
           if (flyout) dismiss();

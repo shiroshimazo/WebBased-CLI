@@ -44,6 +44,7 @@ body {
 }
 
 .app {
+  --header-height: 56px;
   height: 100vh;
   height: 100dvh;
   display: flex;
@@ -62,7 +63,7 @@ body {
   align-items: center;
   gap: 14px;
   flex-shrink: 0;
-  min-height: 56px;
+  min-height: var(--header-height);
   padding: 0 18px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -70,8 +71,8 @@ body {
 }
 
 .brand {
+  min-height: var(--header-height);
   margin-bottom: 12px;
-  padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -329,9 +330,12 @@ body {
 /* Responsive */
 
 @media (max-width: 640px) {
+  .app {
+    --header-height: 52px;
+  }
+
   .app-header {
     gap: 10px;
-    min-height: 52px;
     padding: 0 12px;
   }
 
