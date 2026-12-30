@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
@@ -44,8 +44,14 @@ const ENDED_LINE = '\r\n\x1b[2m[terminal session ended]\x1b[0m\r\n';
 const CONNECTION_LOST_LINE =
   '\r\n\x1b[31mConnection to the terminal server was lost.\x1b[0m \x1b[2mReload to start a new session.\x1b[0m\r\n';
 
-export default function TerminalView({ token, cwd }) {
+export default function TerminalView({ token, cwd, active, onStatus }) {
   const hostRef = useRef(null);
+  const terminal = useRef(null);
+  const reportStatus = useEffectEvent(onStatus);
+
+  useEffect(() => {
+    if (active) terminal.current?.focus();
+  }, [active]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -73,10 +79,11 @@ export default function TerminalView({ token, cwd }) {
     const fitAddon = new FitAddon();
     term.loadAddon(fitAddon);
     term.open(host);
+    terminal.current = term;
     term.focus();
 
     const fit = () => {
-      if (disposed) return;
+      if (disposed || !host.clientWidth) return;
       try {
         fitAddon.fit();
       } catch {
@@ -125,7 +132,8 @@ export default function TerminalView({ token, cwd }) {
     socket.addEventListener('open', () => {
       if (disposed) return;
       sendResize();
-      term.focus();
+      reportStatus('Running');
+      if (host.clientWidth) term.focus();
     });
 
     socket.addEventListener('message', (event) => {
@@ -144,6 +152,7 @@ export default function TerminalView({ token, cwd }) {
       } else if (message.type === 'error') {
         if (sessionEnded) return;
         sessionEnded = true;
+        reportStatus('Error');
         const text =
           typeof message.message === 'string' && message.message.trim()
             ? message.message.replace(/[\r\n]+/g, ' ').trim()
@@ -152,6 +161,7 @@ export default function TerminalView({ token, cwd }) {
       } else if (message.type === 'exit') {
         if (sessionEnded) return;
         sessionEnded = true;
+        reportStatus('Ended');
         term.write(ENDED_LINE);
       }
     });
@@ -159,6 +169,7 @@ export default function TerminalView({ token, cwd }) {
     socket.addEventListener('close', () => {
       if (disposed || sessionEnded) return;
       sessionEnded = true;
+      reportStatus('Offline');
       term.write(CONNECTION_LOST_LINE);
     });
 
@@ -173,12 +184,13 @@ export default function TerminalView({ token, cwd }) {
       ) {
         socket.close();
       }
+      terminal.current = null;
       term.dispose();
     };
   }, [token, cwd]);
 
   return (
-    <section className="terminal-view" aria-label="Terminal">
+    <section className="terminal-view" aria-label="Terminal" hidden={!active}>
       <div ref={hostRef} className="terminal-host" />
     </section>
   );

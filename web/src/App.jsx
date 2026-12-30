@@ -12,6 +12,14 @@ export default function App({ dark, onToggleTheme }) {
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
+  const [threads, setThreads] = useState([{ name: 'Add Supplier page', status: 'Starting' }]);
+  const [active, setActive] = useState(threads[0].name);
+
+  function newSession() {
+    const name = `Session ${threads.length + 1}`;
+    setThreads([...threads, { name, status: 'Starting' }]);
+    setActive(name);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -81,7 +89,16 @@ export default function App({ dark, onToggleTheme }) {
 
   return (
     <div className="app">
-      <SidebarNav collapsed={collapsed} onCollapse={() => setCollapsed(true)} />
+      <SidebarNav
+        collapsed={collapsed}
+        onCollapse={() => setCollapsed(true)}
+        threads={threads}
+        active={active}
+        onSelect={setActive}
+        onNewSession={newSession}
+        themeLabel={themeLabel}
+        onToggleTheme={onToggleTheme}
+      />
       <div className="workspace">
         <header className="app-header">
           <button
@@ -105,7 +122,17 @@ export default function App({ dark, onToggleTheme }) {
           </button>
         </header>
         <main className="app-main">
-          <TerminalView token={config.token} cwd={config.home} />
+          {threads.map(({ name }) => (
+            <TerminalView
+              key={name}
+              token={config.token}
+              cwd={config.home}
+              active={active === name}
+              onStatus={(status) => setThreads((items) => items.map((item) =>
+                item.name === name ? { ...item, status } : item
+              ))}
+            />
+          ))}
         </main>
       </div>
     </div>
