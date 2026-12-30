@@ -81,9 +81,7 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            &gt;_
-          </span>
+          <span className="brand-mark" aria-hidden="true" />
           <span className="brand-name">website-cli</span>
           <span className="local-badge">local only</span>
         </div>
