@@ -64,6 +64,11 @@ button.nav-row {
   }
 }
 
+.sidebar button.nav-row:not(.nav-new-session, [aria-current], :has(> .nav-highlight), :hover, :focus-visible, :active) {
+  --muted: #919296;
+  color: var(--muted);
+}
+
 button.nav-row:hover,
 button.nav-row.nav-new-session {
   background: var(--secondary);

@@ -79,8 +79,8 @@ body {
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
   background: url('/terminal-logo.svg') center / 144% no-repeat;
   border-radius: 8px;
@@ -99,7 +99,7 @@ body {
 
 .brand-name {
   color: var(--heading);
-  font: 400 22px/1 "Departure Mono", monospace;
+  font: 400 16px/1 "Departure Mono", monospace;
   white-space: nowrap;
 }
 
