@@ -56,7 +56,7 @@
 @container (max-width:400px){.dm-cpx-bar .dm-chip{width:32px;padding:0;justify-content:center}.dm-cpx-bar .dm-chip>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.dm-cpx-bar .dm-chip>svg:last-child{display:none}}
 .dm-cpx-send{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--dm-accent);color:var(--dm-on-accent);flex:none;transition:opacity .32s,transform .16s,background .16s}
 @media (hover:hover) and (pointer:fine){.dm-cpx-send:hover{background:var(--dm-accent-2)}}
-.dm-cpx-send[disabled]{opacity:1;cursor:not-allowed;background:var(--dm-dis-hatch),var(--dm-dis-fill);color:var(--dm-dis);box-shadow:var(--dm-soft-ring)}
+.dm-cpx-send[disabled]{opacity:1;cursor:not-allowed;background:none;color:var(--dm-dis);box-shadow:none}
 /* dictation: a red dot and a clock while it listens, the words arriving in the box, then Cancel or Done */
 .dm-cpx-rec{display:inline-flex;align-items:center;gap:var(--dm-s-2);font-size:13px;color:var(--dm-fg)}
 .dm-cpx-dot{width:8px;height:8px;border-radius:50%;background:var(--dm-bad-mark);animation:dm-cpxrec 1.6s var(--dm-ease-io) infinite}
