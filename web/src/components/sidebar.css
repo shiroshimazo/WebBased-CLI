@@ -189,7 +189,7 @@ button.nav-row:hover {
   }
 
   .sidebar {
-    position: absolute;
+    position: fixed;
     inset: 0 auto 0 0;
   }
 

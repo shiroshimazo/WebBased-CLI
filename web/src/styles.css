@@ -46,7 +46,6 @@ body {
   height: 100vh;
   height: 100dvh;
   display: flex;
-  flex-direction: column;
   overflow: hidden;
   background: var(--background);
   color: var(--paragraph);
@@ -227,9 +226,9 @@ body {
 
 .workspace {
   display: flex;
-  position: relative;
+  flex-direction: column;
   flex: 1;
-  min-height: 0;
+  min-width: 0;
 }
 
 .app-main {

@@ -80,24 +80,24 @@ export default function App({ dark, onToggleTheme }) {
 
   return (
     <div className="app">
-      <header className="app-header">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true" />
-          <span className="brand-name">website-cli</span>
-          <span className="local-badge">local only</span>
-        </div>
-        <button
-          type="button"
-          className="btn btn-secondary theme-toggle"
-          aria-label={themeLabel}
-          title={themeLabel}
-          onClick={onToggleTheme}
-        >
-          <HugeiconsIcon icon={dark ? Sun03Icon : Moon02Icon} size={18} aria-hidden="true" />
-        </button>
-      </header>
+      <SidebarNav />
       <div className="workspace">
-        <SidebarNav />
+        <header className="app-header">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true" />
+            <span className="brand-name">website-cli</span>
+            <span className="local-badge">local only</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary theme-toggle"
+            aria-label={themeLabel}
+            title={themeLabel}
+            onClick={onToggleTheme}
+          >
+            <HugeiconsIcon icon={dark ? Sun03Icon : Moon02Icon} size={18} aria-hidden="true" />
+          </button>
+        </header>
         <main className="app-main">
           <TerminalView token={config.token} cwd={config.home} />
         </main>
