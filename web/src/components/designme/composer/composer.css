@@ -14,7 +14,12 @@
 .dm-cpx-thread{display:flex;flex-direction:column;gap:var(--dm-s-3)}
 .dm-cpx-thread:empty{display:none}
 /* a message is a small card: its files and words 16px from its edges */
-.dm-cpx-thread .dm-bub{padding:var(--dm-s-4)}
+.dm-cpx .dm-grow .dm-cpx-thread .dm-bub {
+  padding: var(--dm-s-4);
+  background: #FEFEFE;
+  color: #171717;
+  border-radius: 16px !important;
+}
 /* a message that is only attachments (owner, 19 Nov): the files sit on their own at the thread's right edge, as a chat app shows
    them, never in an empty bubble; with words they stay in the bubble, above the words */
 .dm-cpx-files{align-self:flex-end;max-width:85%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
@@ -23,9 +28,12 @@
 .dm-cpx .dm-grow > .dm-cpx-box {
   position: relative;
   background: var(--dm-surface);
+  border-radius: 24px !important;
+}
+.dm-cpx .dm-grow .dm-cpx-thread .dm-bub,
+.dm-cpx .dm-grow > .dm-cpx-box {
   outline: 1px solid #E5E5E5;
   outline-offset: -1px;
-  border-radius: 24px !important;
   corner-shape: squircle;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
