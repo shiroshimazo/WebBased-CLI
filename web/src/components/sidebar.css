@@ -52,8 +52,16 @@ button.nav-row {
 .nav-row .nav-highlight, .nav-row .nav-tile {
   position: absolute;
   inset: 0;
-  border-radius: 9px;
+  border-radius: inherit;
+  corner-shape: inherit;
   pointer-events: none;
+}
+
+@supports (corner-shape: squircle) {
+  .nav-row {
+    border-radius: 16px;
+    corner-shape: squircle;
+  }
 }
 
 button.nav-row:hover,
