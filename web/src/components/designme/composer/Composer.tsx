@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { AttachmentIcon, Mic02Icon, MicOff02Icon, SendIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { cx } from '../lib/cx';
 import { useControllable, useIsoLayoutEffect, useSeconds } from '../lib/hooks';
 import { Icon, type IconName } from '../lib/icons';
@@ -220,20 +222,20 @@ export function Composer({
           }} />
         <div className="dm-cpx-rows">
           <div className="dm-cpx-bar" inert={dictating}>
-            <Tip label="Attach a file or a frame" off={pop === 'plus'}><button type="button" className="dm-ib dm-cpx-add dm-mx-press" aria-label="Attach" {...trigger('plus')}><Icon name="clip" /></button></Tip>
+            <Tip label="Attach a file or a frame" off={pop === 'plus'}><button type="button" className="dm-ib dm-cpx-add dm-mx-press" aria-label="Attach" {...trigger('plus')}><HugeiconsIcon icon={AttachmentIcon} size={18} aria-hidden="true" /></button></Tip>
             {ctxOpt && <Tip label="What the agent works on" off={pop === 'ctx'}><button type="button" className="dm-chip dm-cpx-ctx dm-mx-ic" {...trigger('ctx')}><SwapIcon id={ctxOpt.value}><Icon name={ctxOpt.icon ?? 'folder'} /></SwapIcon><Swap className="dm-cpx-ctx-n dm-mx-w">{ctxOpt.label ?? ctxOpt.value}</Swap><Icon name="chev-d" size="xs" /></button></Tip>}
             <span className="dm-sp" />
             {tools}
             {mdOpt && <Tip label="What the agent may do" off={pop === 'mode'}><button type="button" className="dm-chip dm-cpx-mode dm-mx-ic" {...trigger('mode')}><SwapIcon id={mdOpt.value}><Icon name={mdOpt.icon ?? 'edit'} /></SwapIcon><Swap className="dm-cpx-mode-n dm-mx-w">{mdOpt.label ?? mdOpt.value}</Swap><Icon name="chev-d" size="xs" /></button></Tip>}
-            {onDictate && <Tip label="Dictate"><button type="button" className="dm-ib dm-cpx-mic dm-mx-press" aria-label="Dictate" onClick={onDictate}><Icon name="mic" /></button></Tip>}
+            {onDictate && <Tip label="Dictate"><button type="button" className="dm-ib dm-cpx-mic dm-mx-press" aria-label="Dictate" onClick={onDictate}><HugeiconsIcon icon={Mic02Icon} size={18} aria-hidden="true" /></button></Tip>}
             {/* send and stop are one button, so its arrow and its square crossfade as the agent starts and stops */}
-            <Tip label={busy ? 'Stop' : 'Send'} kbd={busy ? undefined : '↵'}><button type="button" className="dm-cpx-send dm-mx-ic" aria-label={busy ? 'Stop' : 'Send'} disabled={!busy && !canSend} onClick={busy ? onStop : submit}><SwapIcon id={busy ? 'stop' : 'up'}><Icon name={busy ? 'stop' : 'up'} /></SwapIcon></button></Tip>
+            <Tip label={busy ? 'Stop' : 'Send'} kbd={busy ? undefined : '↵'}><button type="button" className="dm-cpx-send dm-mx-ic" aria-label={busy ? 'Stop' : 'Send'} disabled={!busy && !canSend} onClick={busy ? onStop : submit}><SwapIcon id={busy ? 'stop' : 'up'}>{busy ? <Icon name="stop" /> : <HugeiconsIcon icon={SendIcon} size={18} aria-hidden="true" />}</SwapIcon></button></Tip>
           </div>
           <div className="dm-cpx-voice" inert={!dictating}>
             <span className="dm-cpx-rec"><span className="dm-cpx-dot" />Listening</span><span className="dm-cpx-tm dm-num dm-muted">{clock(dictationSeconds ?? counted)}</span>
             <span className="dm-sp" />
             <button type="button" className="dm-pill dm-ghost dm-sm dm-cpx-cancel dm-mx-press" onClick={() => endDictation(false)}>Cancel</button>
-            <button type="button" className="dm-pill dm-primary dm-sm dm-cpx-ok" onClick={() => endDictation(true)}>Done</button>
+            <button type="button" className="dm-pill dm-primary dm-sm dm-cpx-ok" onClick={() => endDictation(true)}><HugeiconsIcon icon={MicOff02Icon} size={18} aria-hidden="true" />Done</button>
           </div>
         </div>
 
