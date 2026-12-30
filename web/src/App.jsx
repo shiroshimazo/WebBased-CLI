@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
+import { LayoutAlignLeftIcon, LayoutAlignRightIcon, Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { getConfig } from './api.js';
 import SidebarNav from './components/SidebarNav.jsx';
@@ -11,6 +11,7 @@ export default function App({ dark, onToggleTheme }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,10 +81,19 @@ export default function App({ dark, onToggleTheme }) {
 
   return (
     <div className="app">
-      <SidebarNav />
+      <SidebarNav collapsed={collapsed} onCollapse={() => setCollapsed(true)} />
       <div className="workspace">
         <header className="app-header">
-          <span className="local-badge">local only</span>
+          <button
+            type="button"
+            className="nav-row"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-controls="workspace-nav"
+            aria-expanded={!collapsed}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            <HugeiconsIcon icon={collapsed ? LayoutAlignRightIcon : LayoutAlignLeftIcon} size={18} aria-hidden="true" />
+          </button>
           <button
             type="button"
             className="btn btn-secondary theme-toggle"

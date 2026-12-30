@@ -10,18 +10,10 @@
   z-index: 2;
 }
 
-.nav-header, .nav-row {
+.nav-row {
   display: flex;
   align-items: center;
   height: 32px;
-}
-
-.nav-header {
-  margin-bottom: 12px;
-  justify-content: space-between;
-}
-
-.nav-row {
   position: relative;
   gap: 10px;
   min-width: 0;
@@ -104,10 +96,20 @@ button.nav-row:hover {
   gap: 1px;
 }
 
+.nav-tree .rm-connectors {
+  isolation: isolate;
+}
+
+/* Keep later branches from painting over the shared active stroke. */
 .nav-tree .rm-connector {
+  mix-blend-mode: darken;
   stroke: var(--border);
   stroke-width: 1.5;
   transition: stroke 200ms;
+}
+
+.dark .nav-tree .rm-connector {
+  mix-blend-mode: lighten;
 }
 
 .nav-tree .rm-connector[data-line="lit"] {
@@ -133,10 +135,8 @@ button.nav-row:hover {
   rotate: 90deg;
 }
 
-.sidebar[data-collapsed="true"] .nav-header {
-  flex-direction: column;
-  height: auto;
-  gap: 8px;
+.sidebar[data-collapsed="true"] .brand {
+  justify-content: center;
 }
 
 .sidebar[data-collapsed="true"] .brand-name {
@@ -183,6 +183,10 @@ button.nav-row:hover {
 }
 
 @media (max-width: 800px) {
+  .app {
+    --drawer-width: min(272px, 100vw - 108px);
+  }
+
   .workspace {
     padding-left: 56px;
   }
@@ -193,6 +197,11 @@ button.nav-row:hover {
   }
 
   .sidebar[data-collapsed="false"] {
+    max-width: var(--drawer-width);
     box-shadow: 12px 0 32px rgb(0 0 0 / 40%);
+  }
+
+  .sidebar[data-collapsed="false"] + .workspace .app-header {
+    padding-left: calc(var(--drawer-width) - 56px + 12px);
   }
 }

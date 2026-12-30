@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight01Icon, CheckListIcon, CodeIcon, InboxIcon, Megaphone01Icon,
-  PaintBoardIcon, Search01Icon, SidebarLeftIcon,
+  PaintBoardIcon, Search01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Remold, useConnectorMotion } from '@remold-ui/react';
@@ -62,15 +62,16 @@ function TeamTree({ team, active, select, trigger, expanded = true }) {
   );
 }
 
-export default function SidebarNav() {
+export default function SidebarNav({ collapsed, onCollapse }) {
   const [active, setActive] = useState('Reviews');
   const [open, setOpen] = useState(['Design', 'Engineering']);
-  const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
   const [flyout, setFlyout] = useState(null);
   const timer = useRef();
   const trigger = useRef(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  if (!collapsed && flyout) setFlyout(null);
 
   function show(team, button) {
     clearTimeout(timer.current);
@@ -88,7 +89,7 @@ export default function SidebarNav() {
   function select(page) {
     setActive(page);
     if (flyout) dismiss();
-    if (window.matchMedia('(max-width: 800px)').matches) setCollapsed(true);
+    if (window.matchMedia('(max-width: 800px)').matches) onCollapse();
   }
 
   function toggle(name) {
@@ -98,6 +99,7 @@ export default function SidebarNav() {
   return (
     <MotionConfig transition={{ type: 'spring', duration: 0.45, bounce: 0.2 }} reducedMotion="user">
       <motion.nav
+        id="workspace-nav"
         className="sidebar"
         aria-label="Workspace"
         data-collapsed={collapsed}
@@ -106,26 +108,12 @@ export default function SidebarNav() {
         onKeyDown={(event) => {
           if (event.key !== 'Escape') return;
           if (flyout) dismiss();
-          else if (window.matchMedia('(max-width: 800px)').matches) setCollapsed(true);
+          else if (window.matchMedia('(max-width: 800px)').matches) onCollapse();
         }}
       >
-        <div className="nav-header">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true" />
-            <span className="brand-name">website-cli</span>
-          </div>
-          <button
-            className="nav-row"
-            type="button"
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!collapsed}
-            onClick={() => {
-              setFlyout(null);
-              setCollapsed(!collapsed);
-            }}
-          >
-            <Icon icon={SidebarLeftIcon} />
-          </button>
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-name">website-cli</span>
         </div>
         {links.map(([name, icon]) => (
           <button

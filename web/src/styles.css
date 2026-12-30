@@ -69,6 +69,7 @@ body {
 }
 
 .brand {
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -101,34 +102,6 @@ body {
   font-weight: 650;
   letter-spacing: -0.01em;
   white-space: nowrap;
-}
-
-.local-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--secondary);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.local-badge::before {
-  content: "";
-  flex-shrink: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-soft);
 }
 
 /* Buttons */
@@ -360,10 +333,6 @@ body {
     gap: 10px;
     min-height: 52px;
     padding: 0 12px;
-  }
-
-  .local-badge {
-    display: none;
   }
 
   .status-screen {
