@@ -42,7 +42,7 @@ function terminalTheme(host) {
 
 const ENDED_LINE = '\r\n\x1b[2m[terminal session ended]\x1b[0m\r\n';
 const CONNECTION_LOST_LINE =
-  '\r\n\x1b[31mConnection to the terminal server was lost.\x1b[0m \x1b[2mReload or choose the folder again.\x1b[0m\r\n';
+  '\r\n\x1b[31mConnection to the terminal server was lost.\x1b[0m \x1b[2mReload to start a new session.\x1b[0m\r\n';
 
 export default function TerminalView({ token, cwd }) {
   const hostRef = useRef(null);

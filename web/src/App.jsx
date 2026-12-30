@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { getConfig } from './api.js';
-import FolderPicker from './components/FolderPicker.jsx';
 import SidebarNav from './components/SidebarNav.jsx';
 import TerminalView from './components/TerminalView.jsx';
 
@@ -12,7 +11,6 @@ export default function App({ dark, onToggleTheme }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const [projectPath, setProjectPath] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,16 +86,6 @@ export default function App({ dark, onToggleTheme }) {
           <span className="brand-name">website-cli</span>
           <span className="local-badge">local only</span>
         </div>
-        {projectPath && (
-          <div className="header-project">
-            <span className="project-path" title={projectPath}>
-              {projectPath}
-            </span>
-            <button type="button" className="btn btn-secondary btn-small" onClick={() => setProjectPath(null)}>
-              Change folder
-            </button>
-          </div>
-        )}
         <button
           type="button"
           className="btn btn-secondary theme-toggle"
@@ -110,12 +98,8 @@ export default function App({ dark, onToggleTheme }) {
       </header>
       <div className="workspace">
         <SidebarNav />
-        <main className={projectPath ? 'app-main terminal-mode' : 'app-main picker-mode'}>
-          {projectPath ? (
-            <TerminalView token={config.token} cwd={projectPath} />
-          ) : (
-            <FolderPicker token={config.token} home={config.home} onSelect={setProjectPath} />
-          )}
+        <main className="app-main">
+          <TerminalView token={config.token} cwd={config.home} />
         </main>
       </div>
     </div>

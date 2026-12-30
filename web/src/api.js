@@ -31,17 +31,3 @@ async function request(url, options, fallback) {
 export function getConfig() {
   return request('/api/config', { headers: { Accept: 'application/json' } }, 'Could not load the app configuration.');
 }
-
-export function getDirectories(token, targetPath) {
-  const query = targetPath ? `?path=${encodeURIComponent(targetPath)}` : '';
-  return request(
-    `/api/directories${query}`,
-    {
-      headers: {
-        Accept: 'application/json',
-        'X-Website-CLI-Token': token,
-      },
-    },
-    'Could not read that folder.',
-  );
-}

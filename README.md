@@ -1,6 +1,6 @@
 # website-cli
 
-A private, local-only web terminal. Choose a project folder in the browser and a real PowerShell shell runs locally inside it.
+A private, local-only web terminal. Opening the site starts a PowerShell session in your home folder.
 
 ## Requirements
 
@@ -28,6 +28,6 @@ Open http://localhost:3000.
 ## Notes
 
 - The server only listens on `127.0.0.1` and is never exposed to your network.
-- Choose a folder to start a shell there; the terminal is a real PowerShell session on your machine.
+- Use `cd` to change folders in the current session.
 - `Ctrl+C` in the terminal is sent to the shell, just like a normal console.
-- **Change folder** ends the current session and starts a new one in the folder you pick.
+- Reloading the page starts a new session in your home folder.
