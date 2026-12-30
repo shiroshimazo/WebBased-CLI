@@ -215,6 +215,35 @@ body {
   overflow: hidden;
 }
 
+.preview-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .sidebar[data-collapsed="false"] + .workspace :is(.preview-label, .view-toggle) {
+    display: none;
+  }
+}
+
+.composer-view:not([hidden]) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: clamp(12px, 4vw, 40px);
+  overflow: auto;
+}
+
+.composer-view .dm-cpx {
+  width: min(100%, 680px);
+  margin: auto;
+}
+
+.composer-view .dm-bub {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .status-screen::-webkit-scrollbar {
   width: 10px;
   height: 10px;

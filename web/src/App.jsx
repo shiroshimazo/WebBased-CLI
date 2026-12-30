@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import ComposerView from './components/ComposerView.jsx';
 import { LayoutAlignLeftIcon, LayoutAlignRightIcon, Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { getConfig } from './api.js';
@@ -12,12 +13,17 @@ export default function App({ dark, onToggleTheme }) {
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
-  const [threads, setThreads] = useState([{ name: 'Add Supplier page', status: 'Starting' }]);
+  const [threads, setThreads] = useState([{ name: 'Add Supplier page', status: 'Ready' }]);
   const [active, setActive] = useState(threads[0].name);
+  const current = threads.find(item => item.name === active);
+
+  function updateThread(name, changes) {
+    setThreads(items => items.map(item => item.name === name ? { ...item, ...changes } : item));
+  }
 
   function newSession() {
     const name = `Session ${threads.length + 1}`;
-    setThreads([...threads, { name, status: 'Starting' }]);
+    setThreads([...threads, { name, status: 'Ready' }]);
     setActive(name);
   }
 
@@ -111,6 +117,17 @@ export default function App({ dark, onToggleTheme }) {
           >
             <HugeiconsIcon icon={collapsed ? LayoutAlignRightIcon : LayoutAlignLeftIcon} size={18} aria-hidden="true" />
           </button>
+          {!current.terminal && <span className="preview-label">Preview</span>}
+          <button
+            type="button"
+            className="btn btn-secondary view-toggle"
+            onClick={() => updateThread(active, {
+              terminal: !current.terminal,
+              status: current.terminal === undefined ? 'Starting' : current.status,
+            })}
+          >
+            {current.terminal ? 'Composer' : 'Terminal'}
+          </button>
           <button
             type="button"
             className="btn btn-secondary theme-toggle"
@@ -122,16 +139,18 @@ export default function App({ dark, onToggleTheme }) {
           </button>
         </header>
         <main className="app-main">
-          {threads.map(({ name }) => (
-            <TerminalView
-              key={name}
-              token={config.token}
-              cwd={config.home}
-              active={active === name}
-              onStatus={(status) => setThreads((items) => items.map((item) =>
-                item.name === name ? { ...item, status } : item
-              ))}
-            />
+          {threads.map(({ name, terminal }) => (
+            <Fragment key={name}>
+              <ComposerView active={active === name && !terminal} />
+              {terminal !== undefined && (
+                <TerminalView
+                  token={config.token}
+                  cwd={config.home}
+                  active={active === name && terminal}
+                  onStatus={status => updateThread(name, { status })}
+                />
+              )}
+            </Fragment>
           ))}
         </main>
       </div>

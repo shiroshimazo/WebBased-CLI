@@ -14,6 +14,7 @@ try {
 function syncTheme() {
   const dark = preference === 'dark' || (preference !== 'light' && darkMode.matches);
   document.documentElement.classList.toggle('dark', dark);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.querySelector('link[rel="icon"]').href = dark ? '/terminal-logo-light.svg' : '/terminal-logo.svg';
   document.querySelector('meta[name="theme-color"]').content =
     getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
