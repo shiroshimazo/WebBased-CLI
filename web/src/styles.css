@@ -69,12 +69,11 @@ body {
 }
 
 .brand {
-  margin-right: auto;
   display: flex;
   align-items: center;
   gap: 9px;
-  flex-shrink: 0;
   min-width: 0;
+  overflow: hidden;
 }
 
 .brand-mark {
@@ -218,6 +217,7 @@ body {
 }
 
 .btn.theme-toggle {
+  margin-left: auto;
   width: 36px;
   padding: 0;
 }

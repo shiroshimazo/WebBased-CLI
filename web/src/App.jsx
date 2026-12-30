@@ -83,11 +83,7 @@ export default function App({ dark, onToggleTheme }) {
       <SidebarNav />
       <div className="workspace">
         <header className="app-header">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true" />
-            <span className="brand-name">website-cli</span>
-            <span className="local-badge">local only</span>
-          </div>
+          <span className="local-badge">local only</span>
           <button
             type="button"
             className="btn btn-secondary theme-toggle"

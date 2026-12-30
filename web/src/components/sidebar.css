@@ -18,13 +18,7 @@
 
 .nav-header {
   margin-bottom: 12px;
-  font-size: 14px;
-}
-
-.nav-header strong {
-  flex: 1;
-  padding-left: 8px;
-  overflow: hidden;
+  justify-content: space-between;
 }
 
 .nav-row {
@@ -139,9 +133,14 @@ button.nav-row:hover {
   rotate: 90deg;
 }
 
-.sidebar[data-collapsed="true"] .nav-header strong {
-  padding: 0;
-  opacity: 0;
+.sidebar[data-collapsed="true"] .nav-header {
+  flex-direction: column;
+  height: auto;
+  gap: 8px;
+}
+
+.sidebar[data-collapsed="true"] .brand-name {
+  display: none;
 }
 
 .sidebar[data-collapsed="true"] .nav-label {

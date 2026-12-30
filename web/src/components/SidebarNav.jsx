@@ -110,7 +110,10 @@ export default function SidebarNav() {
         }}
       >
         <div className="nav-header">
-          <strong>Workspace</strong>
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true" />
+            <span className="brand-name">website-cli</span>
+          </div>
           <button
             className="nav-row"
             type="button"
