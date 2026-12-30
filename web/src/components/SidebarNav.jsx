@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Analytics03Icon, ArrowRight01Icon, Folder02Icon, Layers01Icon, PlusIcon, Search01Icon,
+  Analytics03Icon, ArrowRight01Icon, Folder02Icon, Layers01Icon, PlusIcon, Search01Icon, Settings02Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Remold, useConnectorMotion } from '@remold-ui/react';
@@ -206,7 +206,7 @@ export default function SidebarNav({
         {action('Skills and MCP', Layers01Icon)}
         {action('Usage', Analytics03Icon)}
         <h2 className="nav-heading"><span>Account</span></h2>
-        {action('Settings', Analytics03Icon)}
+        {action('Settings', Settings02Icon)}
         <dialog ref={dialog} className="nav-dialog" aria-labelledby="panel-title" onClose={() => setPanel('')} onKeyDown={(event) => event.stopPropagation()}>
           <h2 id="panel-title">{panel}</h2>
           {panel === 'Search' && (
