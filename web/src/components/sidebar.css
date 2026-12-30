@@ -117,10 +117,11 @@ button.nav-row.nav-new-session {
 }
 
 .nav-status[data-status="Running"] {
-  color: #A2F4FD;
-  background: var(--shade-800);
+  color: #155DFC;
+  background: #8EC5FF;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: 4px;
+  corner-shape: squircle;
 }
 
 .nav-heading {
