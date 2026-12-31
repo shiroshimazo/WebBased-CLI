@@ -5,7 +5,10 @@ export function loadSessions(createId) {
     if (Array.isArray(saved?.threads) && saved.threads.length && saved.threads.every(t =>
       typeof t?.id === 'string' && t.id && typeof t.name === 'string' &&
       (t.cwd == null || typeof t.cwd === 'string'))) {
-      const threads = saved.threads.map(({ id, name, cwd }) => ({ id, name, cwd, status: 'Ready' }));
+      const threads = saved.threads.map(({ id, name, cwd, lastUsed }) => ({
+        id, name, cwd: cwd ?? null, status: 'Ready',
+        ...(Number.isSafeInteger(lastUsed) && { lastUsed }),
+      }));
       return { threads, active: threads.find(t => t.id === saved.active)?.id ?? threads[0].id,
         counter: Number.isSafeInteger(saved.counter) ? saved.counter : threads.length };
     }
@@ -21,7 +24,7 @@ export function loadSessions(createId) {
 }
 
 export function saveSessions(threads, active, counter) {
-  const sessions = threads.map(({ id, name, cwd }) => ({ id, name, cwd }));
+  const sessions = threads.map(({ id, name, cwd, lastUsed }) => ({ id, name, cwd, lastUsed }));
   localStorage.setItem('chatSessions', JSON.stringify({ threads: sessions, active, counter }));
 }
 

@@ -35,13 +35,21 @@ export default function App({ dark, onToggleTheme }) {
     }
   }, [threads, active]);
 
+  function selectSession(id) {
+    setActive(id);
+    const lastUsed = Date.now();
+    setThreads(items => items.map(item => item.id === id ? {
+      ...item, lastUsed, status: item.status === 'Needs you' ? 'Ready' : item.status,
+    } : item));
+  }
+
   function newSession(command, cwd = current?.cwd) {
     const id = createId();
     const name = `Session ${++nextSession.current}`;
     setThreads(items => [...items, command
       ? { id, name, cwd, status: 'Starting', terminal: true, command }
       : { id, name, cwd, status: 'Ready' }]);
-    setActive(id);
+    selectSession(id);
   }
 
   function renameThread(id, name) {
@@ -54,11 +62,11 @@ export default function App({ dark, onToggleTheme }) {
     if (!remaining.length) {
       next = [{ id: createId(), name: `Session ${++nextSession.current}`, cwd: null, status: 'Ready' }];
     }
+    setThreads(next);
     if (active === id) {
       const index = Math.max(0, Math.min(threads.findIndex(item => item.id === id), next.length - 1));
-      setActive(next[index].id);
+      selectSession(next[index].id);
     }
-    setThreads(next);
     try {
       localStorage.removeItem('chat:' + id);
     } catch {
@@ -71,7 +79,7 @@ export default function App({ dark, onToggleTheme }) {
     if (!path) return;
     const existing = threads.find(thread => (thread.cwd ?? config.home).toLowerCase() === path.toLowerCase());
     if (existing) {
-      setActive(existing.id);
+      selectSession(existing.id);
       return true;
     }
     newSession(undefined, path);
@@ -151,7 +159,7 @@ export default function App({ dark, onToggleTheme }) {
         onCollapse={() => setCollapsed(true)}
         threads={threads}
         active={active}
-        onSelect={setActive}
+        onSelect={selectSession}
         onNewSession={newSession}
         onAddProject={addProject}
         onRenameThread={renameThread}
@@ -176,7 +184,7 @@ export default function App({ dark, onToggleTheme }) {
         <main className="app-main">
           {threads.map(({ id, terminal, command, cwd }) => (
             <Fragment key={id}>
-              <ComposerView sessionId={id} active={active === id && !terminal} clis={config.clis} token={config.token} cwd={cwd ?? config.home} />
+              <ComposerView sessionId={id} onStatus={status => updateThread(id, { status })} active={active === id && !terminal} clis={config.clis} token={config.token} cwd={cwd ?? config.home} />
               {terminal !== undefined && (
                 <TerminalView
                   token={config.token}

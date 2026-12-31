@@ -26,7 +26,7 @@ export async function withAttachments(question, attachments) {
     (question || 'Review the attached files.');
 }
 
-export default function ComposerView({ sessionId, active, clis = [], token, cwd }) {
+export default function ComposerView({ sessionId, onStatus, active, clis = [], token, cwd }) {
   const fileInput = useRef(null);
   const [attachments, setAttachments] = useState([]);
   const [selection, setSelection] = useState({ cli: clis[0], model: '', effort: '' });
@@ -119,6 +119,7 @@ export default function ComposerView({ sessionId, active, clis = [], token, cwd 
     request.current = controller;
     follow.current = true;
     setBusy(true);
+    onStatus?.('Running');
     setError('');
     const key = ++nextId.current;
     const summary = [question, ...sent.map(file => file.label)].filter(Boolean).join('\n');
@@ -173,6 +174,7 @@ export default function ComposerView({ sessionId, active, clis = [], token, cwd 
     } finally {
       request.current = null;
       setBusy(false);
+      onStatus?.(view.current?.hidden && !controller.signal.aborted ? 'Needs you' : 'Ready');
     }
   }
 

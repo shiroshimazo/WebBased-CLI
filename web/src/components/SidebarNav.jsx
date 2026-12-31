@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Analytics03Icon, ArrowRight01Icon, Folder02Icon, Layers01Icon, PlusIcon, Search01Icon, Settings02Icon,
+  Analytics03Icon, ArrowDown01Icon, ArrowRight01Icon, FilterMailIcon, Folder02Icon, Layers01Icon, PlusIcon, Search01Icon, Settings02Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Remold, useConnectorMotion } from '@remold-ui/react';
@@ -13,6 +13,19 @@ function folderName(cwd) {
 }
 
 const threadKey = thread => thread.id ?? thread.name;
+const sortOptions = ['Last used', 'Newest first', 'Needs you first'];
+
+export function sortSessions(threads, order = 'Last used') {
+  const newest = threads.toReversed();
+  if (order === 'Newest first') return newest;
+  return newest.sort((a, b) => {
+    if (order === 'Needs you first') {
+      const priority = Number(b.status === 'Needs you') - Number(a.status === 'Needs you');
+      if (priority) return priority;
+    }
+    return (b.lastUsed ?? 0) - (a.lastUsed ?? 0);
+  });
+}
 
 function Icon({ icon, anchor }) {
   return (
@@ -27,7 +40,7 @@ function Highlight() {
 }
 
 function ProjectTree({
-  projectName, threads, active, select, trigger, expanded = true,
+  projectName, threads, active, select, trigger, actions, expanded = true,
   onSessionContextMenu, renaming, onRenameChange, onRenameCommit, onRenameCancel,
 }) {
   const root = useRef(null);
@@ -37,12 +50,15 @@ function ProjectTree({
 
   return (
     <Remold.Connectors ref={root} className="nav-tree" radius={9} gap={3}>
-      {trigger ?? (
-        <div className="nav-row">
-          <Icon icon={Folder02Icon} anchor={anchor} />
-          {projectName}
-        </div>
-      )}
+      <div className="nav-project-header">
+        {trigger ?? (
+          <div className="nav-row">
+            <Icon icon={Folder02Icon} anchor={anchor} />
+            <span className="nav-label">{projectName}</span>
+          </div>
+        )}
+        {actions}
+      </div>
       {expanded && threads.map((thread, index) => {
         const key = threadKey(thread);
         const { name: threadName, status } = thread;
@@ -106,6 +122,8 @@ export default function SidebarNav({
   onRenameThread, onDeleteThread,
 }) {
   const [closed, setClosed] = useState({});
+  const [orders, setOrders] = useState({});
+  const pending = threads.filter(thread => thread.status === 'Needs you');
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState('');
   const projects = [...Map.groupBy(threads, thread => thread.cwd)];
@@ -125,10 +143,13 @@ export default function SidebarNav({
   useEffect(() => {
     if (!menu) return;
     const closeOnPointerDown = event => {
-      if (!menuRef.current?.contains(event.target)) setMenu(null);
+      if (!menuRef.current?.contains(event.target) && !menu.trigger?.contains(event.target)) setMenu(null);
     };
     const closeOnKeyDown = event => {
-      if (event.key === 'Escape') setMenu(null);
+      if (event.key === 'Escape') {
+        menu.trigger?.focus();
+        setMenu(null);
+      }
     };
     const close = () => setMenu(null);
     window.addEventListener('pointerdown', closeOnPointerDown);
@@ -162,11 +183,12 @@ export default function SidebarNav({
     setFlyout(null);
   }
 
-  function select(thread) {
+  function select(thread, cwd) {
     setMenu(null);
     if (thread) onSelect(thread);
-    else onNewSession();
-    setClosed({});
+    else onNewSession(undefined, cwd);
+    if (cwd === undefined) setClosed({});
+    else setClosed({ ...closed, ['project-' + cwd]: false });
     dialog.current.close();
     if (flyout) dismiss();
     if (window.matchMedia('(max-width: 800px)').matches) onCollapse();
@@ -277,7 +299,11 @@ export default function SidebarNav({
         {!collapsed && (
           <>
             <h2 className="nav-heading"><span>Needs you</span></h2>
-            <p className="nav-empty">No pending requests</p>
+            {pending.length ? pending.map(thread => (
+              <button key={thread.id} type="button" className="nav-row" onClick={() => select(thread.id)}>
+                <span className="nav-label">{folderName(thread.cwd)} / {thread.name}</span>
+              </button>
+            )) : <p className="nav-empty">No pending requests</p>}
           </>
         )}
         <h2 className="nav-heading">
@@ -287,9 +313,31 @@ export default function SidebarNav({
           </button>
         </h2>
         {error && <p className="nav-empty" role="alert">{error}</p>}
-        {projects.map(([cwd, projectThreads], index) => {
+        {projects.map(([cwd, sessions]) => {
           const projectName = folderName(cwd);
-          const projectKey = 'project-' + index;
+          const projectKey = 'project-' + cwd;
+          const projectThreads = sortSessions(sessions, orders[projectKey]);
+          const sorting = menu?.projectKey === projectKey;
+          const actions = (
+            <>
+              <button type="button" className="nav-project-action" title="Sort sessions"
+                aria-label={'Sort sessions in ' + projectName} aria-expanded={sorting} aria-haspopup="menu"
+                onClick={event => {
+                  const button = event.currentTarget;
+                  const { right, bottom } = button.getBoundingClientRect();
+                  setMenu(sorting ? null : {
+                    projectKey, trigger: button, x: Math.max(8, right - 176),
+                    y: Math.max(8, Math.min(bottom + 4, window.innerHeight - 120)),
+                  });
+                }}>
+                <HugeiconsIcon icon={FilterMailIcon} size={15} aria-hidden="true" />
+              </button>
+              <button type="button" className="nav-project-action" title="New session"
+                aria-label={'New session in ' + projectName} onClick={() => select(null, cwd)}>
+                <HugeiconsIcon icon={PlusIcon} size={15} aria-hidden="true" />
+              </button>
+            </>
+          );
           const expanded = !collapsed && !closed[projectKey];
           const showing = flyout?.key === projectKey;
           const isCurrent = projectThreads.some(thread => threadKey(thread) === active);
@@ -313,6 +361,7 @@ export default function SidebarNav({
                 active={active}
                 select={select}
                 expanded={expanded}
+                actions={!collapsed && actions}
                 onSessionContextMenu={openSessionMenu}
                 renaming={renaming}
                 onRenameChange={renameChange}
@@ -333,7 +382,7 @@ export default function SidebarNav({
                     {collapsed && !showing && <motion.span layoutId={projectKey} className="nav-tile" />}
                     <Icon icon={Folder02Icon} anchor="folder" />
                     <span className="nav-label">{projectName}</span>
-                    {!collapsed && <HugeiconsIcon icon={ArrowRight01Icon} className="nav-arrow" size={14} aria-hidden="true" />}
+                    {!collapsed && <HugeiconsIcon icon={expanded ? ArrowDown01Icon : ArrowRight01Icon} className="nav-arrow" size={12} aria-hidden="true" />}
                   </button>
                 }
               />
@@ -349,6 +398,7 @@ export default function SidebarNav({
                     onPointerEnter={() => clearTimeout(timer.current)}
                   >
                     <ProjectTree
+                      actions={actions}
                       projectName={projectName}
                       threads={projectThreads}
                       active={active}
@@ -394,9 +444,34 @@ export default function SidebarNav({
         </dialog>
       </motion.nav>
       {menu && createPortal(
-        <div ref={menuRef} className="nav-menu" role="menu" aria-label="Session options" style={{ left: menu.x, top: menu.y }}>
-          <button type="button" role="menuitem" className="nav-menu-item" onClick={() => startRename(menu.id)}>Rename</button>
-          <button type="button" role="menuitem" className="nav-menu-item nav-menu-delete" onClick={() => deleteSession(menu.id)}>Delete session</button>
+        <div ref={menuRef} className="nav-menu" role="menu" aria-label={menu.projectKey ? 'Sort sessions' : 'Session options'}
+          style={{ left: menu.x, top: menu.y }}
+          onBlur={event => {
+            if (event.relatedTarget && event.relatedTarget !== menu.trigger && !event.currentTarget.contains(event.relatedTarget)) setMenu(null);
+          }}
+          onKeyDown={event => {
+            const { target, currentTarget, key } = event;
+            if (key !== 'ArrowDown' && key !== 'ArrowUp') return;
+            event.preventDefault();
+            const next = key === 'ArrowDown'
+              ? target.nextElementSibling ?? currentTarget.firstElementChild
+              : target.previousElementSibling ?? currentTarget.lastElementChild;
+            next.focus();
+          }}>
+          {menu.projectKey ? sortOptions.map(option => {
+            const checked = (orders[menu.projectKey] ?? sortOptions[0]) === option;
+            return (
+              <button key={option} type="button" role="menuitemradio" aria-checked={checked} autoFocus={checked}
+                className="nav-menu-item" onClick={() => {
+                  setOrders({ ...orders, [menu.projectKey]: option });
+                  menu.trigger.focus();
+                  setMenu(null);
+                }}>{option}</button>
+            );
+          }) : <>
+            <button type="button" role="menuitem" className="nav-menu-item" onClick={() => startRename(menu.id)}>Rename</button>
+            <button type="button" role="menuitem" className="nav-menu-item nav-menu-delete" onClick={() => deleteSession(menu.id)}>Delete session</button>
+          </>}
         </div>,
         document.body
       )}
