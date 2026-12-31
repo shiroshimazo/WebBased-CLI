@@ -250,9 +250,9 @@ body {
 .dm-lva-turn > .dm-tk { margin-inline: 0; }
 
 .composer-view .local-picker {
-  width: min(468px, calc(100cqw - 8px));
-  padding: 10px;
-  max-height: calc(100dvh - 24px);
+  width: min(463px, calc(100cqw - 13px));
+  padding: 7.5px 10px;
+  max-height: calc(100dvh - 29px);
   overflow: auto;
 }
 
@@ -524,8 +524,9 @@ body {
 .slash-menu {
   position: absolute;
   inset: auto 0 calc(100% + 8px);
+  margin-inline: 2.5px;
   z-index: 5;
-  padding: 8px;
+  padding: 5.5px 8px;
   background: var(--dm-surface);
   color: var(--dm-fg);
   outline: 1px solid var(--dm-chip);
