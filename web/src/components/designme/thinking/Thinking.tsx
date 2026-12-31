@@ -108,7 +108,7 @@ export function Thinking({ steps, running, seconds, title = 'Working on it', sum
   const done = !running && steps.length > 0;
 
   return (
-    <div data-dm="" data-style="soft" ref={root} className={cx('dm-tk', 'dm-growing dm-mx-grow dm-mx-ic', className)} data-open={isOpen ? '1' : '0'}>
+    <div data-dm="" data-style="soft" ref={root} data-grow-follow="" className={cx('dm-tk', 'dm-growing dm-mx-grow dm-mx-ic', className)} data-open={isOpen ? '1' : '0'}>
       <div ref={inner} className="dm-grow">
       <button type="button" className={cx('dm-tk-h', done && 'dm-tk-fin')} aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
         <span className="dm-tk-mark">{studio ? (done ? <span key="ok" {...enter()} style={{ display: 'grid' }}><Icon name="check" size="xs" /></span> : <Think on={running} />)

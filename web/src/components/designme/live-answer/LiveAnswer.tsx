@@ -209,7 +209,7 @@ export function LiveAnswer({ turns, followUps, onFollowUp, onRetry, onRate, onCo
   // grow() on the site)
   const [root, inner] = useGrow();
   return (
-    <div data-dm="" ref={root} className={cx('dm-lva dm-growing dm-mx-grow', className)}>
+    <div data-dm="" ref={root} data-grow-follow="" className={cx('dm-lva dm-growing dm-mx-grow', className)}>
       <div ref={inner} className="dm-grow">
       {turns.length > 0 && turns[0].question && <div className="dm-lva-q"><div className="dm-bub">{turns[0].question}</div></div>}
       <div className="dm-lva-a">

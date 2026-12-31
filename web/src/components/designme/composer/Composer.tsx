@@ -224,8 +224,8 @@ export function Composer({
   return (
     // its motion (motion pieces): its menus grow out of their buttons, their rows settle one after another and one highlight
     // glides between them; presses show at once; icons crossfade and words that change ease their box to the new width; the
-    // thread and the box grow on the spring
-    <div data-dm="" ref={root} className={cx('dm-cpx dm-growing dm-mx-grow', className)}>
+    // thread and the box follow the content height
+    <div data-dm="" ref={root} data-grow-follow="" className={cx('dm-cpx dm-growing dm-mx-grow', className)}>
       <div ref={inner} className="dm-grow">
       <div className="dm-cpx-thread" aria-live="polite">{thread}</div>
       <div ref={box} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setShowCommands(false); }} className="dm-cpx-box" data-mode={dictating ? 'voice' : 'idle'}>
