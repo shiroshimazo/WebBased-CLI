@@ -41,7 +41,7 @@ test('composer starts empty and hides inactive sessions', async (t) => {
 test('sidebar groups sessions by full project path', async t => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   t.after(() => server.close());
-  const { default: SidebarNav, sortSessions, orderedSessions } = await server.ssrLoadModule('/src/components/SidebarNav.jsx');
+  const { default: SidebarNav, sortSessions, sessionRanks, orderedSessions } = await server.ssrLoadModule('/src/components/SidebarNav.jsx');
   const threads = ['C:/work/app', 'D:/work/app', 'C:/work/app'].map((cwd, i) => ({ cwd, name: 'Session ' + i }));
   const html = renderToStaticMarkup(createElement(SidebarNav, { threads, active: 'Session 2', collapsed: false }));
   assert.match(html, /aria-label="Add project"/);
@@ -50,10 +50,11 @@ test('sidebar groups sessions by full project path', async t => {
   assert.equal(html.match(/aria-label="New session in app"/g).length, 2);
   const sessions = [{ lastUsed: 3 }, { lastUsed: 1, status: 'Needs you' }, { lastUsed: 2 }];
   assert.deepEqual(sortSessions(sessions).map(s => s.lastUsed), [3, 2, 1]);
-  assert.deepEqual(sortSessions(sessions, 'Newest first').map(s => s.lastUsed), [2, 1, 3]);
   assert.deepEqual(sortSessions(sessions, 'Needs you first').map(s => s.lastUsed), [1, 3, 2]);
   const ranks = new Map([['second', 0], ['first', 1]]);
   const selected = [{ id: 'first', lastUsed: 4 }, { id: 'second', lastUsed: 3 }];
+  const creationOrder = sessionRanks(selected, 'Newest first');
+  assert.deepEqual(orderedSessions([...selected, { id: 'third' }], creationOrder).map(s => s.id), ['first', 'second', 'third']);
   assert.deepEqual(orderedSessions(selected, ranks).map(s => s.id), ['second', 'first']);
   assert.ok(html.indexOf('Session 2') < html.indexOf('D:/work/app'));
   assert.match(html, /aria-current="page"/);

@@ -17,7 +17,6 @@ const sortOptions = ['Last used', 'Newest first', 'Needs you first'];
 
 export function sortSessions(threads, order = 'Last used') {
   const newest = threads.toReversed();
-  if (order === 'Newest first') return newest;
   return newest.sort((a, b) => {
     if (order === 'Needs you first') {
       const priority = Number(b.status === 'Needs you') - Number(a.status === 'Needs you');
@@ -27,11 +26,13 @@ export function sortSessions(threads, order = 'Last used') {
   });
 }
 
-function sessionRanks(threads, order) {
+export function sessionRanks(threads, order) {
+  if (order === 'Newest first') return null;
   return new Map(sortSessions(threads, order).map((thread, index) => [threadKey(thread), index]));
 }
 
 export function orderedSessions(sessions, ranks) {
+  if (ranks === null) return sessions;
   // New sessions appear first. Opening a session only moves the connector.
   return sessions.toReversed().sort((a, b) =>
     (ranks.get(threadKey(a)) ?? -1) - (ranks.get(threadKey(b)) ?? -1));
@@ -327,7 +328,8 @@ export default function SidebarNav({
         {projects.map(([cwd, sessions]) => {
           const projectName = folderName(cwd);
           const projectKey = 'project-' + cwd;
-          const projectThreads = orderedSessions(sessions, orders[projectKey]?.ranks ?? initialRanks);
+          const order = orders[projectKey];
+          const projectThreads = orderedSessions(sessions, order ? order.ranks : initialRanks);
           const sorting = menu?.projectKey === projectKey;
           const actions = (
             <>
@@ -475,7 +477,8 @@ export default function SidebarNav({
               <button key={option} type="button" role="menuitemradio" aria-checked={checked} autoFocus={checked}
                 className="nav-menu-item" onClick={() => {
                   const sessions = threads.filter(thread => 'project-' + thread.cwd === menu.projectKey);
-                  setOrders({ ...orders, [menu.projectKey]: { option, ranks: sessionRanks(sessions, option) } });
+                  const ranks = sessionRanks(sessions, option);
+                  setOrders({ ...orders, [menu.projectKey]: { option, ranks } });
                   menu.trigger.focus();
                   setMenu(null);
                 }}>{option}</button>
