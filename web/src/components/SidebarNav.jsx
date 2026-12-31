@@ -27,6 +27,16 @@ export function sortSessions(threads, order = 'Last used') {
   });
 }
 
+function sessionRanks(threads, order) {
+  return new Map(sortSessions(threads, order).map((thread, index) => [threadKey(thread), index]));
+}
+
+export function orderedSessions(sessions, ranks) {
+  // New sessions appear first. Opening a session only moves the connector.
+  return sessions.toReversed().sort((a, b) =>
+    (ranks.get(threadKey(a)) ?? -1) - (ranks.get(threadKey(b)) ?? -1));
+}
+
 function Icon({ icon, anchor }) {
   return (
     <span className="nav-icon" data-rm-anchor={anchor}>
@@ -122,6 +132,7 @@ export default function SidebarNav({
   onRenameThread, onDeleteThread,
 }) {
   const [closed, setClosed] = useState({});
+  const [initialRanks] = useState(() => sessionRanks(threads));
   const [orders, setOrders] = useState({});
   const pending = threads.filter(thread => thread.status === 'Needs you');
   const [picking, setPicking] = useState(false);
@@ -316,7 +327,7 @@ export default function SidebarNav({
         {projects.map(([cwd, sessions]) => {
           const projectName = folderName(cwd);
           const projectKey = 'project-' + cwd;
-          const projectThreads = sortSessions(sessions, orders[projectKey]);
+          const projectThreads = orderedSessions(sessions, orders[projectKey]?.ranks ?? initialRanks);
           const sorting = menu?.projectKey === projectKey;
           const actions = (
             <>
@@ -370,7 +381,7 @@ export default function SidebarNav({
                 trigger={
                   <button
                     type="button"
-                    className="nav-row"
+                    className="nav-row nav-project-toggle"
                     title={cwd ?? projectName}
                     aria-label={projectName}
                     aria-expanded={expanded || showing}
@@ -459,11 +470,12 @@ export default function SidebarNav({
             next.focus();
           }}>
           {menu.projectKey ? sortOptions.map(option => {
-            const checked = (orders[menu.projectKey] ?? sortOptions[0]) === option;
+            const checked = (orders[menu.projectKey]?.option ?? sortOptions[0]) === option;
             return (
               <button key={option} type="button" role="menuitemradio" aria-checked={checked} autoFocus={checked}
                 className="nav-menu-item" onClick={() => {
-                  setOrders({ ...orders, [menu.projectKey]: option });
+                  const sessions = threads.filter(thread => 'project-' + thread.cwd === menu.projectKey);
+                  setOrders({ ...orders, [menu.projectKey]: { option, ranks: sessionRanks(sessions, option) } });
                   menu.trigger.focus();
                   setMenu(null);
                 }}>{option}</button>
