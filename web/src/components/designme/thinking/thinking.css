@@ -16,7 +16,8 @@
 .dm-tk-mark{width:18px;height:18px;flex:none;display:grid;place-items:center;color:var(--dm-accent-mark,var(--dm-accent));transition:color .3s}
 .dm-tk-h.dm-tk-fin .dm-tk-mark{color:var(--dm-ok)}
 /* a finished state has no elapsed clock (owner, 18 Nov): the clock goes once the header says what the work came to */
-.dm-tk-h.dm-tk-fin .dm-tk-time{visibility:hidden}
+.dm-tk-h.dm-tk-fin .dm-tk-time{display:none}
+.dm-tk-fin .dm-tk-title{flex:0 1 auto}
 .dm-tk-h.dm-tk-fin .dm-tk-mark .dm-i{animation:dm-tkpop .5s var(--dm-ease) backwards}
 .dm-tk-title{flex:1;min-width:0;color:var(--dm-fg)}
 .dm-tk-time{color:var(--dm-muted);font-size:13px}
