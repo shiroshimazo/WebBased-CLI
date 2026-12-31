@@ -14,6 +14,9 @@ async function request(url, options, fallback) {
   }
 
   if (!response.ok) {
+    if (response.status === 404 && data?.error === 'Not found' && url.startsWith('/api/models/')) {
+      throw new Error('Model picker requires an updated server. Save terminal work, restart the server, then reload.');
+    }
     const message =
       data && typeof data.error === 'string' && data.error.trim()
         ? data.error
