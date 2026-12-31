@@ -220,7 +220,7 @@ body {
 }
 
 #right-panel {
-  --panel-width: min(400px, var(--desktop-width) * 1px);
+  --panel-width: min(600px, var(--desktop-width) * 1px);
   flex: none;
   width: calc(var(--panel-width) * var(--panel-open));
   margin-left: 0;

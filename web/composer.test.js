@@ -54,7 +54,7 @@ test('sidebar groups sessions by full project path', async t => {
     return usePanelResize('right').divider;
   }
   const right = renderToStaticMarkup(createElement(RightDivider));
-  assert.match(right, /aria-controls="right-panel"[^>]*aria-valuemin="200"[^>]*aria-valuemax="400"/);
+  assert.match(right, /aria-controls="right-panel"[^>]*aria-valuemin="200"[^>]*aria-valuemax="600"/);
   assert.match(html, /aria-label="Terminal"/);
   assert.equal(html.match(/aria-label="app"/g).length, 2);
   assert.equal(html.match(/aria-label="Sort sessions in app"/g).length, 2);

@@ -15,7 +15,7 @@ export function usePanelResize(side) {
   const right = side === 'right';
   const direction = right ? -1 : 1;
   const minWidth = right ? 200 : 230;
-  const maxWidth = right ? 400 : 350;
+  const maxWidth = right ? 600 : 350;
   const [defaultWidth, setDefaultWidth] = useState(right ? defaultRightWidth : minWidth);
   const [customWidth, setWidth] = useState(null);
   const [drag, setDrag] = useState(null);
