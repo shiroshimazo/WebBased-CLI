@@ -2,11 +2,20 @@ import { loadSessions, saveSessions } from './history.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import ComposerView from './components/ComposerView.jsx';
-import { LayoutAlignLeftIcon, LayoutAlignRightIcon } from '@hugeicons/core-free-icons';
+import {
+  ComputerTerminal01Icon, DiffIcon, Folder01Icon, Globe02Icon, LayoutAlignLeftIcon, LayoutAlignRightIcon,
+} from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { getConfig, pickProjectFolder } from './api.js';
 import SidebarNav from './components/SidebarNav.jsx';
 import TerminalView from './components/TerminalView.jsx';
+
+const panelActions = [
+  ['Review', DiffIcon],
+  ['Browser', Globe02Icon],
+  ['Terminal', ComputerTerminal01Icon],
+  ['Open file', Folder01Icon],
+];
 
 function createId() { return Math.random().toString(36).slice(2, 10); }
 
@@ -218,7 +227,14 @@ export default function App({ dark, onToggleTheme }) {
         initial={false}
         animate={{ '--panel-open': rightOpen ? 1 : 0 }}
         transition={reduceMotion ? { duration: 0 } : { type: 'spring', duration: 0.45, bounce: 0.2 }}
-      />
+      >
+        {panelActions.map(([label, icon]) => (
+          <button key={label} type="button" className="btn btn-secondary" disabled>
+            <HugeiconsIcon icon={icon} size={18} aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </motion.aside>
     </div>
   );
 }

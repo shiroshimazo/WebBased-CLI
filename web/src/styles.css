@@ -225,6 +225,23 @@ body {
   width: calc(var(--panel-width) * var(--panel-open));
   margin-left: 0;
   margin-right: calc(8px * max(0, var(--panel-open)));
+  gap: 12px;
+  padding-block: 16px;
+  overflow-y: auto;
+}
+
+#right-panel .btn {
+  justify-content: flex-start;
+  gap: 12px;
+  margin-inline: 16px;
+  height: 48px;
+  border-radius: 16px;
+  corner-shape: squircle;
+  opacity: 0.7;
+}
+
+#right-panel .btn svg {
+  flex: none;
 }
 
 @media (max-width: 800px) {
