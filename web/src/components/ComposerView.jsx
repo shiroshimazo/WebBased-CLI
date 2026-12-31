@@ -1,3 +1,4 @@
+import { loadMessages, saveMessages } from '../history.js';
 import { useEffect, useRef, useState } from 'react';
 import { Composer } from './designme/composer/Composer';
 import LocalModelPicker from './LocalModelPicker';
@@ -25,7 +26,7 @@ export async function withAttachments(question, attachments) {
     (question || 'Review the attached files.');
 }
 
-export default function ComposerView({ active, clis = [], token, cwd }) {
+export default function ComposerView({ sessionId, active, clis = [], token, cwd }) {
   const fileInput = useRef(null);
   const [attachments, setAttachments] = useState([]);
   const [selection, setSelection] = useState({ cli: clis[0], model: '', effort: '' });
@@ -33,13 +34,35 @@ export default function ComposerView({ active, clis = [], token, cwd }) {
   const [text, setText] = useState('');
   const [speech, setSpeech] = useState(null);
   const [micError, setMicError] = useState('');
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(() => sessionId ? loadMessages(sessionId) : []);
+  const [saveError, setSaveError] = useState(false);
   const request = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const view = useRef(null);
   const follow = useRef(true);
-  const nextId = useRef(0);
+  const nextId = useRef(messages.length);
+  const lastSaved = useRef(messages);
+
+  useEffect(() => {
+    if (!sessionId || messages === lastSaved.current) return;
+    function save() {
+      try {
+        saveMessages(sessionId, messages);
+        lastSaved.current = messages;
+        setSaveError(false);
+      } catch {
+        setSaveError(true);
+      }
+    }
+    if (messages.at(-1)?.state !== 'answering') {
+      save();
+      return;
+    }
+    // Flush partial answers on reload without serializing history for every token.
+    window.addEventListener('pagehide', save);
+    return () => window.removeEventListener('pagehide', save);
+  }, [messages, sessionId]);
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -187,6 +210,7 @@ export default function ComposerView({ active, clis = [], token, cwd }) {
         thread={<>
           {messages.length > 0 && <LiveAnswer turns={messages} />}
           {error && <div role="alert">{error}</div>}
+          {saveError && <div role="alert">Could not save this chat. Check browser storage.</div>}
           {micError && <div role="alert">{micError}</div>}
         </>}
       />

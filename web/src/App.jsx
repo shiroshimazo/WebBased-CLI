@@ -1,3 +1,4 @@
+import { loadSessions, saveSessions } from './history.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import ComposerView from './components/ComposerView.jsx';
 import { LayoutAlignLeftIcon, LayoutAlignRightIcon, Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
@@ -8,19 +9,6 @@ import TerminalView from './components/TerminalView.jsx';
 
 function createId() { return Math.random().toString(36).slice(2, 10); }
 
-function initialThreads() {
-  let paths = [];
-  try {
-    const saved = JSON.parse(localStorage.getItem('projects'));
-    if (Array.isArray(saved)) paths = saved.filter(path => typeof path === 'string' && path);
-  } catch {
-    // Storage may be disabled.
-  }
-  return [null, ...new Set(paths)].map((cwd, index) => ({
-    id: createId(), name: 'Session ' + (index + 1), status: 'Ready', cwd,
-  }));
-}
-
 export default function App({ dark, onToggleTheme }) {
   const themeLabel = dark ? 'Switch to light theme' : 'Switch to dark theme';
   const [config, setConfig] = useState(null);
@@ -28,23 +16,24 @@ export default function App({ dark, onToggleTheme }) {
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
-  const [threads, setThreads] = useState(initialThreads);
-  const nextSession = useRef(threads.length);
-  const [active, setActive] = useState(threads[0].id);
+  const [initial] = useState(() => loadSessions(createId));
+  const [threads, setThreads] = useState(initial.threads);
+  const nextSession = useRef(initial.counter);
+  const [active, setActive] = useState(initial.active);
+  const [storageError, setStorageError] = useState(false);
   const current = threads.find(item => item.id === active);
 
   function updateThread(id, changes) {
     setThreads(items => items.map(item => item.id === id ? { ...item, ...changes } : item));
   }
 
-  function saveProjects(items) {
-    const paths = new Set(items.map(item => item.cwd).filter(Boolean));
+  useEffect(() => {
     try {
-      localStorage.setItem('projects', JSON.stringify([...paths]));
+      saveSessions(threads, active, nextSession.current);
     } catch {
-      // The project is still available until reload.
+      setStorageError(true);
     }
-  }
+  }, [threads, active]);
 
   function newSession(command, cwd = current?.cwd) {
     const id = createId();
@@ -70,7 +59,11 @@ export default function App({ dark, onToggleTheme }) {
       setActive(next[index].id);
     }
     setThreads(next);
-    saveProjects(next);
+    try {
+      localStorage.removeItem('chat:' + id);
+    } catch {
+      setStorageError(true);
+    }
   }
 
   async function addProject() {
@@ -81,7 +74,6 @@ export default function App({ dark, onToggleTheme }) {
       setActive(existing.id);
       return true;
     }
-    saveProjects([...threads, { cwd: path }]);
     newSession(undefined, path);
     return true;
   }
@@ -199,10 +191,11 @@ export default function App({ dark, onToggleTheme }) {
             <HugeiconsIcon icon={dark ? Sun03Icon : Moon02Icon} size={18} aria-hidden="true" />
           </button>
         </header>
+        {storageError && <div role="alert">Browser storage unavailable or full. Chat history may not be saved.</div>}
         <main className="app-main">
           {threads.map(({ id, terminal, command, cwd }) => (
             <Fragment key={id}>
-              <ComposerView active={active === id && !terminal} clis={config.clis} token={config.token} cwd={cwd ?? config.home} />
+              <ComposerView sessionId={id} active={active === id && !terminal} clis={config.clis} token={config.token} cwd={cwd ?? config.home} />
               {terminal !== undefined && (
                 <TerminalView
                   token={config.token}
