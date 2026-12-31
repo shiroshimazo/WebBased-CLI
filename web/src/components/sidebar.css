@@ -267,7 +267,9 @@ button.nav-row.nav-new-session {
   overflow: auto;
   padding: 6px;
   background: var(--flyout-background, var(--secondary));
-  border: 1px solid var(--border);
+  border: 0;
+  outline: 1px solid #E5E5E5;
+  outline-offset: -1px;
   border-radius: 24px;
   corner-shape: squircle;
 }
@@ -275,7 +277,9 @@ button.nav-row.nav-new-session {
 .nav-dialog {
   width: min(400px, 92vw);
   padding: 20px;
-  border: 1px solid var(--border);
+  border: 0;
+  outline: 1px solid #E5E5E5;
+  outline-offset: -1px;
   border-radius: 24px;
   corner-shape: squircle;
   box-shadow: none;
