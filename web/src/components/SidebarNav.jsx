@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Analytics03Icon, ArrowDown01Icon, ArrowRight01Icon, ComputerTerminal01Icon, FilterMailIcon, Folder02Icon, Layers01Icon, PlusIcon, Search01Icon, Settings02Icon,
+  Analytics03Icon, ArrowDown01Icon, ArrowHorizontalIcon, ArrowRight01Icon, ComputerTerminal01Icon, FilterMailIcon, Folder02Icon, Layers01Icon, PlusIcon, Search01Icon, Settings02Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Remold, useConnectorMotion } from '@remold-ui/react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import './sidebar.css';
+
+const minWidth = 230;
+const maxWidth = 350;
+const clampWidth = width => Math.max(minWidth, Math.min(maxWidth, Math.round(width)));
+const arrow = ArrowHorizontalIcon.map(([, path]) => path.d).join(' ');
+const cursorSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke-linecap="round">
+  <path d="${arrow}" stroke="white" stroke-width="4"/><path d="${arrow}" stroke="#18181b" stroke-width="1.75"/>
+</svg>`;
+const resizeCursor = `url("data:image/svg+xml,${encodeURIComponent(cursorSvg)}") 12 12, ew-resize`;
 
 function folderName(cwd) {
   return cwd ? cwd.split(/[\\/]/).pop() || cwd : 'Home';
@@ -133,6 +142,8 @@ export default function SidebarNav({
   onRenameThread, onDeleteThread,
 }) {
   const [closed, setClosed] = useState({});
+  const [width, setWidth] = useState(minWidth);
+  const [drag, setDrag] = useState(null);
   const [initialRanks] = useState(() => sessionRanks(threads));
   const [orders, setOrders] = useState({});
   const pending = threads.filter(thread => thread.status === 'Needs you');
@@ -295,7 +306,8 @@ export default function SidebarNav({
         aria-label="Workspace"
         data-collapsed={collapsed}
         initial={false}
-        animate={{ width: collapsed ? 56 : 230 }}
+        animate={{ width: collapsed ? 56 : width }}
+        transition={drag ? { duration: 0 } : undefined}
         onKeyDown={(event) => {
           if (event.key !== 'Escape') return;
           if (menu) { setMenu(null); return; }
@@ -458,6 +470,46 @@ export default function SidebarNav({
           <form method="dialog"><button className="btn btn-secondary">Close</button></form>
         </dialog>
       </motion.nav>
+      {!collapsed && (
+        <div
+          className="sidebar-divider"
+          role="separator"
+          aria-label="Resize sidebar"
+          aria-orientation="vertical"
+          aria-controls="workspace-nav"
+          aria-valuemin={minWidth}
+          aria-valuemax={maxWidth}
+          aria-valuenow={width}
+          title="Drag to resize or click to toggle sidebar width"
+          tabIndex={0}
+          style={{ cursor: resizeCursor }}
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setDrag({ x: event.clientX, width });
+          }}
+          onPointerMove={event => {
+            if (drag && event.currentTarget.hasPointerCapture(event.pointerId)) {
+              const delta = event.clientX - drag.x;
+              if (!drag.moved && Math.abs(delta) < 3) return;
+              if (!drag.moved) setDrag({ ...drag, moved: true });
+              setWidth(clampWidth(drag.width + delta));
+            }
+          }}
+          onPointerUp={event => {
+            if (drag && !drag.moved && event.isPrimary && Math.abs(event.clientX - drag.x) < 3) {
+              setWidth(drag.width === maxWidth ? minWidth : maxWidth);
+            }
+          }}
+          onLostPointerCapture={() => setDrag(null)}
+          onKeyDown={event => {
+            const sizes = { ArrowLeft: width - 10, ArrowRight: width + 10, Home: minWidth, End: maxWidth };
+            if (!Object.hasOwn(sizes, event.key)) return;
+            event.preventDefault();
+            setWidth(clampWidth(sizes[event.key]));
+          }}
+        />
+      )}
       {menu && createPortal(
         <div ref={menuRef} className="nav-menu" role="menu" aria-label={menu.projectKey ? 'Sort sessions' : 'Session options'}
           style={{ left: menu.x, top: menu.y }}

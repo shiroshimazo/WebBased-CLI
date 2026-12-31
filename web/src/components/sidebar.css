@@ -19,6 +19,18 @@
   z-index: 2;
 }
 
+.sidebar-divider {
+  flex: 0 0 10px;
+  margin: 24px -13px 24px 3px;
+  z-index: 2;
+  touch-action: none;
+  user-select: none;
+}
+
+.sidebar-divider:is(:hover, :active, :focus-visible) {
+  background: linear-gradient(var(--muted), var(--muted)) center / 2px 100% no-repeat;
+}
+
 .nav-row {
   display: flex;
   align-items: center;
@@ -433,6 +445,10 @@ button.nav-row.nav-new-session {
 }
 
 @media (max-width: 800px) {
+  .sidebar-divider {
+    display: none;
+  }
+
   .app {
     --drawer-width: min(230px, 100vw - 108px);
   }
@@ -450,7 +466,7 @@ button.nav-row.nav-new-session {
     max-width: var(--drawer-width);
   }
 
-  .sidebar[data-collapsed="false"] + .workspace .app-header {
+  .sidebar[data-collapsed="false"] ~ .workspace .app-header {
     padding-left: calc(var(--drawer-width) - 64px + 12px);
   }
 }

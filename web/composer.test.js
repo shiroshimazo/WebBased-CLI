@@ -45,6 +45,10 @@ test('sidebar groups sessions by full project path', async t => {
   const threads = ['C:/work/app', 'D:/work/app', 'C:/work/app'].map((cwd, i) => ({ cwd, name: 'Session ' + i }));
   const html = renderToStaticMarkup(createElement(SidebarNav, { threads, active: 'Session 2', collapsed: false }));
   assert.match(html, /aria-label="Add project"/);
+  assert.match(html, /role="separator"[^>]*aria-valuemin="230"[^>]*aria-valuemax="350"[^>]*aria-valuenow="230"/);
+  assert.match(html, /ew-resize/);
+  const collapsed = renderToStaticMarkup(createElement(SidebarNav, { threads, collapsed: true }));
+  assert.doesNotMatch(collapsed, /aria-label="Resize sidebar"/);
   assert.match(html, /aria-label="Terminal"/);
   assert.equal(html.match(/aria-label="app"/g).length, 2);
   assert.equal(html.match(/aria-label="Sort sessions in app"/g).length, 2);
