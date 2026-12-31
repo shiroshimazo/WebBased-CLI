@@ -54,6 +54,10 @@ body {
   font-family: var(--sans);
 }
 
+:root:not(.dark) .app {
+  background: #F8F7FC;
+}
+
 /* Header */
 
 .app-header {
