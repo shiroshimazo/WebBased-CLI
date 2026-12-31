@@ -1,3 +1,4 @@
+import { matchCommands, slashCommands } from './src/slashCommands.js';
 import assert from 'node:assert/strict';
 import { launchCommand } from './src/launchCommand.js';
 import test from 'node:test';
@@ -28,7 +29,7 @@ test('composer starts empty and hides inactive sessions', async (t) => {
   assert.match(picker, /aria-expanded="false"[^>]*aria-haspopup="dialog"[^>]*aria-label="Model picker, Claude"/);
   assert.ok(picker.indexOf('model-trigger') < picker.indexOf('aria-label="Dictate"'));
   assert.match(picker, /role="radiogroup"/);
-  assert.match(picker, /Open Claude in new terminal/);
+  assert.doesNotMatch(picker, /in new terminal/);
   assert.match(picker, /OpenCode/);
   assert.doesNotMatch(picker, /Codex/);
   assert.equal(launchCommand('codex', 'test', 'high'), 'codex --model "test" -c model_reasoning_effort="high"');
@@ -47,4 +48,17 @@ test('sidebar groups sessions by full project path', async t => {
   assert.equal(html.match(/aria-label="app"/g).length, 2);
   assert.ok(html.indexOf('Session 2') < html.indexOf('D:/work/app'));
   assert.match(html, /aria-current="page"/);
+});
+
+test('slash suggestions follow the selected CLI and only match a leading command', () => {
+  for (const [cli, commands] of Object.entries(slashCommands)) {
+    assert.equal(new Set(commands).size, commands.length);
+    assert.deepEqual(matchCommands(commands, '/'), commands);
+    assert.deepEqual(matchCommands(commands, '/mod'), [cli === 'opencode' ? 'models' : 'model']);
+    assert.deepEqual(matchCommands(commands, 'path/to'), []);
+    assert.deepEqual(matchCommands(commands, '/model '), []);
+  }
+  assert.deepEqual(matchCommands(slashCommands.claude, '/cos'), ['cost']);
+  assert.deepEqual(matchCommands(slashCommands.codex, '/cos'), []);
+  assert.deepEqual(matchCommands(undefined, '/'), []);
 });

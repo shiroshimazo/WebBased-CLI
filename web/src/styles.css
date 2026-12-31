@@ -66,8 +66,11 @@ body {
   min-height: var(--header-height);
   padding: 0 18px;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  outline: 1px solid #E5E5E5;
+  outline-offset: -1px;
+  border-radius: 24px 24px 0 0;
+  corner-shape: squircle;
 }
 
 .brand {
@@ -204,6 +207,13 @@ body {
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  margin: 8px;
+  overflow: hidden;
+  border-radius: 24px;
+  corner-shape: squircle;
+  outline: 1px solid #E5E5E5;
+  outline-offset: -1px;
+  background: var(--background);
 }
 
 .app-main {
@@ -484,3 +494,22 @@ body {
   color: var(--danger);
   overflow-wrap: anywhere;
 }
+
+.slash-menu {
+  position: absolute;
+  inset: auto 0 calc(100% + 8px);
+  z-index: 5;
+  padding: 8px;
+  background: var(--dm-surface);
+  color: var(--dm-fg);
+  outline: 1px solid var(--dm-chip);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px #0001;
+  font-size: 14px;
+}
+.slash-menu.below { inset: calc(100% + 8px) 0 auto; }
+.slash-menu .dm-muted { padding: 6px 10px; font-size: 12px; }
+.slash-menu [role=listbox] { overflow: auto; overscroll-behavior: contain; }
+.slash-menu [role=option] { padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.slash-menu [role=option]:hover,
+.slash-menu [aria-selected=true] { background: var(--dm-chip); }

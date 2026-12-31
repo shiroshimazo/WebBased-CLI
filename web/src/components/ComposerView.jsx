@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Composer } from './designme/composer/Composer';
 import LocalModelPicker from './LocalModelPicker';
 import { LiveAnswer } from './designme/live-answer/LiveAnswer';
+import { slashCommands } from '../slashCommands';
 import { streamAnswer } from '../api';
 
 export async function withAttachments(question, attachments) {
@@ -24,7 +25,7 @@ export async function withAttachments(question, attachments) {
     (question || 'Review the attached files.');
 }
 
-export default function ComposerView({ active, clis = [], token, cwd, onLaunch }) {
+export default function ComposerView({ active, clis = [], token, cwd }) {
   const fileInput = useRef(null);
   const [attachments, setAttachments] = useState([]);
   const [selection, setSelection] = useState({ cli: clis[0], model: '', effort: '' });
@@ -142,11 +143,13 @@ export default function ComposerView({ active, clis = [], token, cwd, onLaunch }
         follow.current = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < 60;
       }}>
       <Composer
+        commands={slashCommands[selection.cli]}
+        commandSource={selection.cli}
         attachments={attachments}
         onAttachmentsChange={setAttachments}
         addOptions={[{ value: 'file', label: 'Attach files', detail: 'UTF-8 text or code' }]}
         onAdd={() => fileInput.current.click()}
-        tools={<LocalModelPicker token={token} cwd={cwd} clis={clis} onLaunch={onLaunch}
+        tools={<LocalModelPicker token={token} clis={clis}
           value={selection} onChange={setSelection} />}
         placeholder="Ask about this project"
         mode={mode}

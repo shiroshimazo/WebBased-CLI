@@ -15,7 +15,6 @@
   scrollbar-width: thin;
   padding: 0 10px 10px;
   background: var(--surface);
-  box-shadow: inset -1px 0 var(--border);
   white-space: nowrap;
   z-index: 2;
 }
@@ -396,8 +395,8 @@ button.nav-row.nav-new-session {
     --drawer-width: min(230px, 100vw - 108px);
   }
 
-  .workspace {
-    padding-left: 56px;
+  .app > .workspace {
+    margin-left: 64px;
   }
 
   .sidebar {
@@ -410,6 +409,6 @@ button.nav-row.nav-new-session {
   }
 
   .sidebar[data-collapsed="false"] + .workspace .app-header {
-    padding-left: calc(var(--drawer-width) - 56px + 12px);
+    padding-left: calc(var(--drawer-width) - 64px + 12px);
   }
 }

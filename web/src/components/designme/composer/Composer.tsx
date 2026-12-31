@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { matchCommands } from '../../../slashCommands';
+import { useId, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AttachmentIcon, Mic02Icon, MicOff02Icon, SendIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { cx } from '../lib/cx';
@@ -36,6 +37,8 @@ export interface ComposerProps {
   onValueChange?: (value: string) => void;
   placeholder?: string;
   /** Called with the message when the person sends it. The box clears itself afterwards */
+  commands?: string[];
+  commandSource?: string;
   onSubmit?: (message: { text: string; attachments: ComposerAttachment[] }) => void;
   /** The agent is answering: send turns into stop */
   busy?: boolean;
@@ -97,7 +100,7 @@ const clock = (s: number) => Math.floor(s / 60) + ':' + String(s % 60).padStart(
 
 /** The message box: text that grows as you type, attachments that load, what the agent works on, what it may do, dictation and send. */
 export function Composer({
-  value, defaultValue = '', onValueChange, placeholder = PLACEHOLDER, onSubmit, busy = false, onStop, thread,
+  commands, commandSource, value, defaultValue = '', onValueChange, placeholder = PLACEHOLDER, onSubmit, busy = false, onStop, thread,
   attachments, defaultAttachments = [], onAttachmentsChange, addOptions = ADD, onAdd, onRetry,
   contexts, context, defaultContext, onContextChange, modes = MODES, mode, defaultMode, onModeChange, tools,
   onDictate, dictating = false, dictationSeconds, onDictationEnd, className
@@ -110,6 +113,26 @@ export function Composer({
   const counted = useSeconds(dictating && dictationSeconds === undefined);
 
   const box = useRef<HTMLDivElement>(null), ta = useRef<HTMLTextAreaElement>(null);
+  const menuId = useId();
+  const [showCommands, setShowCommands] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  const matches = showCommands && !dictating ? matchCommands(commands, text) : [];
+  const selected = matches[cursor] ? cursor : 0;
+  const chooseCommand = (name: string) => {
+    setText('/' + name + ' ');
+    ta.current?.focus();
+  };
+  useIsoLayoutEffect(() => {
+    if (!matches.length) return;
+    const list = document.getElementById(menuId);
+    if (!list || !box.current) return;
+    const { top, bottom } = box.current.getBoundingClientRect();
+    const below = window.innerHeight - bottom;
+    list.parentElement!.classList.toggle('below', below > top);
+    list.style.maxHeight = Math.max(48, Math.min(240, Math.max(top, below) - 72)) + 'px';
+    list.children[selected]?.scrollIntoView({ block: 'nearest' });
+  }, [menuId, selected, matches.length, text, commands]);
+
   // no room is kept for the conversation (owner, 18 Nov): the thread and the box grow and shrink together, eased (as grow()
   // on the site)
   const [root, inner] = useGrow();
@@ -205,7 +228,7 @@ export function Composer({
     <div data-dm="" ref={root} className={cx('dm-cpx dm-growing dm-mx-grow', className)}>
       <div ref={inner} className="dm-grow">
       <div className="dm-cpx-thread" aria-live="polite">{thread}</div>
-      <div ref={box} className="dm-cpx-box" data-mode={dictating ? 'voice' : 'idle'}>
+      <div ref={box} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setShowCommands(false); }} className="dm-cpx-box" data-mode={dictating ? 'voice' : 'idle'}>
         <div className="dm-cpx-att dm-mx-ic">{files.map(f => (
           <span key={f.key} className={cx('dm-fchip', f.status === 'loading' && 'dm-ld', f.status === 'error' && 'dm-err', leaving.includes(f.key) ? 'dm-leave' : 'dm-enter')}>
             <span className="dm-ic" style={{ display: 'grid' }}><SwapIcon id={f.status ?? 'ready'}>{f.status === 'loading' ? <Spin /> : <Icon name={f.status === 'error' ? 'alert' : f.icon ?? 'clip'} size="xs" />}</SwapIcon></span>
@@ -214,10 +237,35 @@ export function Composer({
             <button type="button" className="dm-x" aria-label={'Remove ' + f.label} onClick={() => remove(f.key)}><Icon name="x" size="xs" /></button>
           </span>))}
         </div>
+        {matches.length > 0 && <div className="slash-menu">
+          <div className="dm-muted">{commandSource} &middot; Run these commands in the interactive terminal</div>
+          <div role="listbox" id={menuId} aria-label={commandSource + ' slash commands'}>
+            {matches.map((name: string, index: number) => (
+              <div key={name} role="option" aria-selected={index === selected} id={menuId + index}
+                onMouseDown={event => event.preventDefault()} onClick={() => chooseCommand(name)}>/{name}</div>
+            ))}
+          </div>
+        </div>}
         <textarea ref={ta} className="dm-cpx-ta" rows={1} aria-label="Message" placeholder={dictating ? 'Listening…' : placeholder} value={text}
           readOnly={dictating}
-          onChange={e => setText(e.target.value)}
+          aria-autocomplete="list" aria-controls={matches.length ? menuId : undefined}
+          aria-activedescendant={matches.length ? menuId + selected : undefined}
+          onFocus={() => { setShowCommands(true); setCursor(0); }}
+          onChange={e => { setText(e.target.value); setShowCommands(true); setCursor(0); }}
           onKeyDown={e => {
+            if (matches.length && !e.nativeEvent.isComposing && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                setCursor((selected + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length);
+                return;
+              }
+              if (e.key === 'Escape') { e.preventDefault(); setShowCommands(false); return; }
+              if (e.key === 'Tab' || e.key === 'Enter') {
+                e.preventDefault();
+                chooseCommand(matches[selected]);
+                return;
+              }
+            }
             if (e.key === 'Enter' && !e.shiftKey && !dictating && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
             if (e.key === 'Escape' && dictating) endDictation(false);
           }} />

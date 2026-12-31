@@ -1,6 +1,5 @@
 import { memo, useEffect, useId, useState } from 'react';
-import { getModels, startOpenCode } from '../api';
-import { launchCommand } from '../launchCommand';
+import { getModels } from '../api';
 import { usePopover } from './designme/lib/popover';
 import { Icon } from './designme/lib/icons';
 
@@ -15,13 +14,12 @@ function Choice({ group, value, selected, onSelect, children }) {
   );
 }
 
-function LocalModelPicker({ clis, token, cwd, onLaunch, value, onChange }) {
+function LocalModelPicker({ clis, token, value, onChange }) {
   const group = useId();
   const menu = usePopover({ align: 'end' });
   const { cli, model, effort } = value;
   const [catalog, setCatalog] = useState({});
   const [query, setQuery] = useState('');
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const models = catalog[cli];
   const selected = model || (cli === 'claude' ? 'default' : '');
@@ -43,20 +41,6 @@ function LocalModelPicker({ clis, token, cwd, onLaunch, value, onChange }) {
     onChange({ cli, model: id, effort: '' });
   }
 
-  async function launch() {
-    setBusy(true);
-    try {
-      const session = cli === 'opencode' && model ? await startOpenCode(token, model, effort, cwd) : null;
-      const command = launchCommand(cli, selected, effort, session?.id);
-      menu.close();
-      onLaunch(command, cwd);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const label = (picked && model ? picked.name : names[cli]) ?? 'Model';
   return (
     <>
@@ -69,7 +53,7 @@ function LocalModelPicker({ clis, token, cwd, onLaunch, value, onChange }) {
       <div {...menu.pop} className={menu.pop.className + ' local-picker'} role="dialog" aria-label="Model picker">
         {!cli ? <p role="status">No local CLI found. Add Codex, Claude or OpenCode to PATH.</p> : (
           <>
-            <div className="picker-columns" inert={busy}>
+            <div className="picker-columns">
               <div role="radiogroup" aria-label="Local CLI">
                 {clis.map(id => <Choice key={id} group={group + 'cli'} value={id} selected={cli}
                   onSelect={id => onChange({ cli: id, model: '', effort: '' })}>{names[id]}</Choice>)}
@@ -91,7 +75,7 @@ function LocalModelPicker({ clis, token, cwd, onLaunch, value, onChange }) {
                 </div>
               </div>
             </div>
-            <div className="picker-efforts" role="radiogroup" aria-label="Reasoning effort" inert={busy}>
+            <div className="picker-efforts" role="radiogroup" aria-label="Reasoning effort">
               <div className="dm-muted">Reasoning effort</div>
               {['', ...(picked?.efforts ?? [])].map(level => (
                 <Choice key={level} group={group + 'effort'} value={level} selected={effort} onSelect={level => onChange({ cli, model, effort: level })}>
@@ -100,9 +84,6 @@ function LocalModelPicker({ clis, token, cwd, onLaunch, value, onChange }) {
               ))}
             </div>
             {error && <p role="alert">{error}</p>}
-            <button type="button" className="btn btn-secondary" disabled={busy || (model && !picked) || (effort && !picked?.efforts.includes(effort))} onClick={launch}>
-              {busy ? 'Opening...' : 'Open ' + names[cli] + ' in new terminal'}
-            </button>
           </>
         )}
       </div>
