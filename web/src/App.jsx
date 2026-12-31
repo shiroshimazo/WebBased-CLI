@@ -16,6 +16,7 @@ export default function App({ dark, onToggleTheme }) {
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
+  const [rightOpen, setRightOpen] = useState(() => !window.matchMedia('(max-width: 800px)').matches);
   const [initial] = useState(() => loadSessions(createId));
   const [threads, setThreads] = useState(initial.threads);
   const nextSession = useRef(initial.counter);
@@ -179,6 +180,16 @@ export default function App({ dark, onToggleTheme }) {
           >
             <HugeiconsIcon icon={collapsed ? LayoutAlignRightIcon : LayoutAlignLeftIcon} size={18} aria-hidden="true" />
           </button>
+          <button
+            type="button"
+            className="nav-row"
+            aria-label={rightOpen ? 'Hide right panel' : 'Show right panel'}
+            aria-controls="right-panel"
+            aria-expanded={rightOpen}
+            onClick={() => setRightOpen(!rightOpen)}
+          >
+            <HugeiconsIcon icon={LayoutAlignRightIcon} size={18} aria-hidden="true" />
+          </button>
         </header>
         {storageError && <div role="alert">Browser storage unavailable or full. Chat history may not be saved.</div>}
         <main className="app-main">
@@ -198,6 +209,7 @@ export default function App({ dark, onToggleTheme }) {
           ))}
         </main>
       </div>
+      <aside id="right-panel" aria-label="Right panel" hidden={!rightOpen} />
     </div>
   );
 }
