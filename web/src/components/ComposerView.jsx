@@ -82,27 +82,54 @@ const samples = {
   figma: { label: 'Pricing / Desktop', icon: 'figma' },
   shot: { label: 'Screenshot 10.42', icon: 'image' },
 };
-const phrase = 'Tighten the spacing on the plan cards and keep the buttons the same height'.split(' ');
 
 export default function ComposerView({ active, clis = [], onLaunch }) {
   const [context, setContext] = useState(contexts[0].value);
   const [mode, setMode] = useState('ask');
   const [files, setFiles] = useState([]);
   const [text, setText] = useState('');
-  const [dictating, setDictating] = useState(false);
+  const [speech, setSpeech] = useState(null);
+  const [micError, setMicError] = useState('');
   const [messages, setMessages] = useState([]);
   const firstFrame = useRef(true);
   const nextId = useRef(0);
 
   useEffect(() => {
-    if (!dictating) return;
-    let count = 0;
-    const timer = setInterval(() => {
-      setText(phrase.slice(0, ++count).join(' '));
-      if (count === phrase.length) clearInterval(timer);
-    }, 220);
-    return () => clearInterval(timer);
-  }, [dictating]);
+    if (!speech) return;
+    if (!active) setSpeech(null);
+    return () => {
+      speech.onresult = speech.onerror = speech.onend = null;
+      speech.abort();
+    };
+  }, [active, speech]);
+
+  function dictate() {
+    const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+    if (!Recognition) {
+      setMicError('Dictation unavailable. Try Chrome on HTTPS or localhost.');
+      return;
+    }
+    setMicError('');
+    try {
+      const recognition = new Recognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = navigator.language;
+      recognition.onresult = ({ results }) => {
+        const words = Array.from(results, result => result[0].transcript.trim()).join(' ').trim();
+        setText(words && text && !/\s$/.test(text) ? text + ' ' + words : text + words);
+      };
+      recognition.onerror = ({ error }) => {
+        setMicError(error === 'not-allowed' ? 'Allow microphone access to dictate.' : `Dictation stopped (${error}). Try again.`);
+        setSpeech(null);
+      };
+      recognition.onend = () => setSpeech(null);
+      recognition.start();
+      setSpeech(recognition);
+    } catch {
+      setMicError('Cannot start dictation. Check microphone permissions.');
+    }
+  }
 
   function load(file, fail = false) {
     function update(status) {
@@ -147,11 +174,17 @@ export default function ComposerView({ active, clis = [], onLaunch }) {
         onAttachmentsChange={setFiles}
         onAdd={add}
         onRetry={key => load(files.find(file => file.key === key))}
-        dictating={dictating}
-        onDictate={() => setDictating(true)}
-        onDictationEnd={() => setDictating(false)}
+        dictating={!!speech}
+        onDictate={dictate}
+        onDictationEnd={keep => {
+          if (keep) speech.stop();
+          else {
+            speech.onresult = null;
+            setSpeech(null);
+          }
+        }}
         onSubmit={submit}
-        thread={messages.map(message => (
+        thread={<>{messages.map(message => (
           <Fragment key={message.id}>
             <div className={message.text ? 'dm-bub' : 'dm-cpx-files'}>
               {message.attachments.map(file => <span className="dm-fchip" key={file.key}>{file.label}</span>)}
@@ -159,7 +192,7 @@ export default function ComposerView({ active, clis = [], onLaunch }) {
             </div>
             <div className="dm-cpx-ag">{message.reply ?? 'Working...'}</div>
           </Fragment>
-        ))}
+        ))}{micError && <div role="alert">{micError}</div>}</>}
       />
     </section>
   );

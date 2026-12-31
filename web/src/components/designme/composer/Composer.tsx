@@ -185,7 +185,7 @@ export function Composer({
   const before = useRef('');
   const wasDictating = useRef(dictating);
   useEffect(() => {
-    if (dictating && !wasDictating.current) { before.current = text; setText(''); }
+    if (dictating && !wasDictating.current) before.current = text;
     wasDictating.current = dictating;
   }); // eslint-disable-line react-hooks/exhaustive-deps
   const endDictation = (keep: boolean) => { if (!keep) setText(before.current); onDictationEnd?.(keep); ta.current?.focus({ preventScroll: true }); };
@@ -215,6 +215,7 @@ export function Composer({
           </span>))}
         </div>
         <textarea ref={ta} className="dm-cpx-ta" rows={1} aria-label="Message" placeholder={dictating ? 'Listening…' : placeholder} value={text}
+          readOnly={dictating}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => {
             if (e.key === 'Enter' && !e.shiftKey && !dictating) { e.preventDefault(); submit(); }
