@@ -350,6 +350,22 @@ body {
   margin: auto;
 }
 
+:root[data-theme] .dm-cpx :is(.dm-ib, .dm-chip, .dm-mi, .picker-choice, .dm-x, .dm-rt, .slash-menu [role=option]) {
+  border-radius: 18px !important;
+  corner-shape: squircle !important;
+}
+
+.dm-cpx .dm-mx-glide {
+  --dm-hg-bg: #ECECEC;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme] .dm-cpx :is(.dm-ib, .dm-chip, .dm-mi, .picker-choice, .dm-x, .dm-rt, .slash-menu [role=option]):hover:not(:disabled) {
+    background: #ECECEC;
+    color: #323232;
+  }
+}
+
 .status-screen::-webkit-scrollbar {
   width: 10px;
   height: 10px;
