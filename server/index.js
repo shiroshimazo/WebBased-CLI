@@ -9,6 +9,7 @@ import { WebSocketServer } from 'ws';
 import { listDirectories, pickProjectFolder } from './directories.js';
 import { attachTerminal } from './terminal.js';
 import { detectClis } from './clis.js';
+import { listModels, openCodeSession } from './models.js';
 
 const isDev = process.argv.includes('--dev');
 const HOST = '127.0.0.1';
@@ -50,6 +51,25 @@ app.use('/api', (req, res, next) => {
   }
 
   next();
+});
+
+app.get('/api/models/:cli', async (req, res) => {
+  const { cli } = req.params;
+  if (!(await detectClis()).includes(cli)) return res.status(404).json({ error: 'CLI unavailable.' });
+  try {
+    res.json({ models: await listModels(cli) });
+  } catch {
+    res.status(502).json({ error: 'Cannot load models. Check CLI login and retry.' });
+  }
+});
+
+app.post('/api/opencode/session', express.json(), async (req, res) => {
+  try {
+    const { model, effort, cwd } = req.body;
+    res.json({ id: await openCodeSession(model, effort, cwd) });
+  } catch {
+    res.status(502).json({ error: 'Could not start OpenCode with this model.' });
+  }
 });
 
 let pickingFolder = false;

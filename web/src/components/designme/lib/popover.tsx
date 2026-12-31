@@ -55,13 +55,19 @@ export function usePopover({ align = 'start', side, open, defaultOpen = false, o
 
   useIsoLayoutEffect(() => {
     const b = btn.current, p = pop.current; if (!isOpen || !b || !p) return;
-    const host = (p.offsetParent || p.parentElement) as HTMLElement;
-    const hr = host.getBoundingClientRect(), br = b.getBoundingClientRect();
-    const up = side === 'up' || (side !== 'down' && br.bottom + p.offsetHeight + 12 > innerHeight && br.top - p.offsetHeight > 12);
-    let x = align === 'end' ? br.right - hr.left - p.offsetWidth : align === 'center' ? br.left - hr.left + (br.width - p.offsetWidth) / 2 : br.left - hr.left;
-    x = Math.max(-hr.left + 8, Math.min(x, innerWidth - hr.left - p.offsetWidth - 8));
-    const top = up ? br.top - p.offsetHeight - 6 : br.bottom + 6;
-    setPlace({ left: x, top: Math.max(8, Math.min(top, innerHeight - p.offsetHeight - 8)) - hr.top, ['--dm-origin' as string]: `${up ? 'bottom' : 'top'} ${align === 'end' ? 'right' : align === 'center' ? 'center' : 'left'}` });
+    const position = () => {
+      const host = (p.offsetParent || p.parentElement) as HTMLElement;
+      const hr = host.getBoundingClientRect(), br = b.getBoundingClientRect();
+      const up = side === 'up' || (side !== 'down' && br.bottom + p.offsetHeight + 12 > innerHeight && br.top - p.offsetHeight > 12);
+      let x = align === 'end' ? br.right - hr.left - p.offsetWidth : align === 'center' ? br.left - hr.left + (br.width - p.offsetWidth) / 2 : br.left - hr.left;
+      x = Math.max(-hr.left + 8, Math.min(x, innerWidth - hr.left - p.offsetWidth - 8));
+      const top = up ? br.top - p.offsetHeight - 6 : br.bottom + 6;
+      setPlace({ left: x, top: Math.max(8, Math.min(top, innerHeight - p.offsetHeight - 8)) - hr.top, ['--dm-origin' as string]: `${up ? 'bottom' : 'top'} ${align === 'end' ? 'right' : align === 'center' ? 'center' : 'left'}` });
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(p);
+    return () => observer.disconnect();
   }, [isOpen, align, side]);
 
   // opened from the keyboard, a menu takes the focus; closed with the focus inside, the trigger gets it back

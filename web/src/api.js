@@ -32,6 +32,20 @@ export function getConfig() {
   return request('/api/config', { headers: { Accept: 'application/json' } }, 'Could not load the app configuration.');
 }
 
+export function getModels(token, cli) {
+  return request('/api/models/' + cli, {
+    headers: { 'x-website-cli-token': token },
+  }, 'Could not load models.');
+}
+
+export function startOpenCode(token, model, effort, cwd) {
+  return request('/api/opencode/session', {
+    method: 'POST',
+    headers: { 'x-website-cli-token': token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, effort, cwd }),
+  }, 'Could not start OpenCode.');
+}
+
 export function pickProjectFolder(token) {
   return request('/api/projects/pick', {
     method: 'POST',

@@ -177,7 +177,7 @@ export default function App({ dark, onToggleTheme }) {
         <main className="app-main">
           {threads.map(({ name, terminal, command, cwd }) => (
             <Fragment key={name}>
-              <ComposerView active={active === name && !terminal} clis={config.clis} onLaunch={newSession} />
+              <ComposerView active={active === name && !terminal} clis={config.clis} token={config.token} cwd={cwd ?? config.home} onLaunch={newSession} />
               {terminal !== undefined && (
                 <TerminalView
                   token={config.token}
