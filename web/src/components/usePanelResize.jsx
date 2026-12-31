@@ -39,7 +39,7 @@ export function usePanelResize(side) {
       aria-valuemin={minWidth}
       aria-valuemax={maxWidth}
       aria-valuenow={width}
-      title="Drag to resize or click to toggle panel width"
+      title={right ? 'Drag to resize or click to toggle panel width' : 'Drag to resize sidebar'}
       tabIndex={0}
       style={{ cursor: resizeCursor }}
       onPointerDown={event => {
@@ -56,7 +56,7 @@ export function usePanelResize(side) {
         }
       }}
       onPointerUp={event => {
-        if (drag && !drag.moved && event.isPrimary && Math.abs(event.clientX - drag.x) < 3) {
+        if (right && drag && !drag.moved && event.isPrimary && Math.abs(event.clientX - drag.x) < 3) {
           setWidth(drag.width === maxWidth ? null : maxWidth);
         }
       }}
