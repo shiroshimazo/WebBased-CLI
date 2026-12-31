@@ -244,6 +244,13 @@ body {
   overflow: auto;
 }
 
+:root[data-theme] .composer-view .local-picker {
+  --dm-pop-r: 24px;
+  border-radius: 24px !important;
+  corner-shape: squircle !important;
+  box-shadow: none !important;
+}
+
 .model-trigger { max-width: min(200px, 38cqw); }
 
 .picker-columns {

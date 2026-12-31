@@ -225,7 +225,7 @@ export default function SidebarNav({
                     aria-label={projectName}
                     layoutId={projectKey}
                     className="nav-flyout"
-                    style={{ top: flyout.top, borderRadius: 16 }}
+                    style={{ top: flyout.top }}
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     onPointerEnter={() => clearTimeout(timer.current)}
                   >

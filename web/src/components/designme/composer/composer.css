@@ -80,6 +80,7 @@
 .dm-cpx-tm{font-size:13px;margin-left:var(--dm-s-1)}
 .dm-cpx-voice .dm-pill{flex:none}
 .dm-pp-plus,.dm-pp-ctx,.dm-pp-mode{width:264px}
+:root[data-theme] .dm-cpx :is(.dm-pp-plus,.dm-pp-ctx,.dm-pp-mode){--dm-pop-r:24px;border-radius:24px!important;corner-shape:squircle!important;box-shadow:none!important}
 .dm-cpx-bar>.dm-cpx-send{flex:none}
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink Send alone presses */
 .dm-cpx :is(.dm-ib,.dm-pill,.dm-chip):active,:root[data-style="studio"] .dm-cpx .dm-ib:active,:root [data-style="studio"] .dm-cpx .dm-ib:active,:root [data-style="studio"].dm-cpx .dm-ib:active{transform:none}
