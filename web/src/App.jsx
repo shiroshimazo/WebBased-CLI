@@ -1,21 +1,12 @@
 import { loadSessions, saveSessions } from './history.js';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import ComposerView from './components/ComposerView.jsx';
-import {
-  ComputerTerminal01Icon, DiffIcon, Folder01Icon, Globe02Icon, LayoutAlignLeftIcon, LayoutAlignRightIcon,
-} from '@hugeicons/core-free-icons';
+import { LayoutAlignLeftIcon, LayoutAlignRightIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { getConfig, pickProjectFolder } from './api.js';
 import SidebarNav from './components/SidebarNav.jsx';
-import TerminalView from './components/TerminalView.jsx';
-
-const panelActions = [
-  ['Review', DiffIcon],
-  ['Browser', Globe02Icon],
-  ['Terminal', ComputerTerminal01Icon],
-  ['Open file', Folder01Icon],
-];
+import ProjectPanel from './components/ProjectPanel.jsx';
 
 function createId() { return Math.random().toString(36).slice(2, 10); }
 
@@ -27,6 +18,7 @@ export default function App({ dark, onToggleTheme }) {
   const [attempt, setAttempt] = useState(0);
   const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
   const [rightOpen, setRightOpen] = useState(() => !window.matchMedia('(max-width: 800px)').matches);
+  const panel = useRef(null);
   const reduceMotion = useReducedMotion();
   const [initial] = useState(() => loadSessions(createId));
   const [threads, setThreads] = useState(initial.threads);
@@ -55,12 +47,10 @@ export default function App({ dark, onToggleTheme }) {
     } : item));
   }
 
-  function newSession(command, cwd = current?.cwd) {
+  function newSession(cwd = current?.cwd) {
     const id = createId();
     const name = `Session ${++nextSession.current}`;
-    setThreads(items => [...items, command
-      ? { id, name, cwd, status: 'Starting', terminal: true, command }
-      : { id, name, cwd, status: 'Ready' }]);
+    setThreads(items => [...items, { id, name, cwd, status: 'Ready' }]);
     selectSession(id);
   }
 
@@ -94,7 +84,7 @@ export default function App({ dark, onToggleTheme }) {
       selectSession(existing.id);
       return true;
     }
-    newSession(undefined, path);
+    newSession(path);
     return true;
   }
 
@@ -122,6 +112,23 @@ export default function App({ dark, onToggleTheme }) {
       cancelled = true;
     };
   }, [attempt]);
+
+  function openTerminal() {
+    setRightOpen(true);
+    if (window.matchMedia('(max-width: 800px)').matches) setCollapsed(true);
+    panel.current?.openTerminal();
+  }
+
+  useEffect(() => {
+    function shortcut(event) {
+      if (!event.ctrlKey || !event.altKey || event.shiftKey || event.code !== 'KeyT' ||
+          event.getModifierState('AltGraph') || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      if (!event.repeat) openTerminal();
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
 
   function retry() {
     setError(null);
@@ -164,6 +171,9 @@ export default function App({ dark, onToggleTheme }) {
     );
   }
 
+  const project = current?.cwd ?? config.home;
+  const projects = new Set(threads.map(thread => thread.cwd ?? config.home));
+
   return (
     <div className="app">
       <SidebarNav
@@ -173,6 +183,7 @@ export default function App({ dark, onToggleTheme }) {
         active={active}
         onSelect={selectSession}
         onNewSession={newSession}
+        onTerminal={openTerminal}
         onAddProject={addProject}
         onRenameThread={renameThread}
         onDeleteThread={deleteThread}
@@ -204,19 +215,9 @@ export default function App({ dark, onToggleTheme }) {
         </header>
         {storageError && <div role="alert">Browser storage unavailable or full. Chat history may not be saved.</div>}
         <main className="app-main">
-          {threads.map(({ id, terminal, command, cwd }) => (
-            <Fragment key={id}>
-              <ComposerView sessionId={id} onStatus={status => updateThread(id, { status })} active={active === id && !terminal} clis={config.clis} token={config.token} cwd={cwd ?? config.home} />
-              {terminal !== undefined && (
-                <TerminalView
-                  token={config.token}
-                  cwd={cwd ?? config.home}
-                  command={command}
-                  active={active === id && terminal}
-                  onStatus={status => updateThread(id, { status })}
-                />
-              )}
-            </Fragment>
+          {threads.map(({ id, cwd }) => (
+            <ComposerView key={id} sessionId={id} onStatus={status => updateThread(id, { status })}
+              active={active === id} clis={config.clis} token={config.token} cwd={cwd ?? config.home} />
           ))}
         </main>
       </div>
@@ -228,11 +229,9 @@ export default function App({ dark, onToggleTheme }) {
         animate={{ '--panel-open': rightOpen ? 1 : 0 }}
         transition={reduceMotion ? { duration: 0 } : { type: 'spring', duration: 0.45, bounce: 0.2 }}
       >
-        {panelActions.map(([label, icon]) => (
-          <button key={label} type="button" className="btn btn-secondary" disabled>
-            <HugeiconsIcon icon={icon} size={18} aria-hidden="true" />
-            {label}
-          </button>
+        {[...projects].map(cwd => (
+          <ProjectPanel key={cwd} ref={cwd === project ? panel : null} cwd={cwd} token={config.token}
+            selected={cwd === project} open={rightOpen} />
         ))}
       </motion.aside>
     </div>

@@ -45,6 +45,7 @@ test('sidebar groups sessions by full project path', async t => {
   const threads = ['C:/work/app', 'D:/work/app', 'C:/work/app'].map((cwd, i) => ({ cwd, name: 'Session ' + i }));
   const html = renderToStaticMarkup(createElement(SidebarNav, { threads, active: 'Session 2', collapsed: false }));
   assert.match(html, /aria-label="Add project"/);
+  assert.match(html, /aria-label="Terminal"/);
   assert.equal(html.match(/aria-label="app"/g).length, 2);
   assert.equal(html.match(/aria-label="Sort sessions in app"/g).length, 2);
   assert.equal(html.match(/aria-label="New session in app"/g).length, 2);
@@ -58,6 +59,29 @@ test('sidebar groups sessions by full project path', async t => {
   assert.deepEqual(orderedSessions(selected, ranks).map(s => s.id), ['second', 'first']);
   assert.ok(html.indexOf('Session 2') < html.indexOf('D:/work/app'));
   assert.match(html, /aria-current="page"/);
+});
+
+test('project panel opens independent terminals and returns to the launcher after closing the last tab', async t => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false }, appType: 'custom', ssr: { noExternal: [/^@xterm\//] },
+  });
+  t.after(() => server.close());
+  const { default: ProjectPanel, terminalTabs } = await server.ssrLoadModule('/src/components/ProjectPanel.jsx');
+  const html = renderToStaticMarkup(createElement(ProjectPanel, { selected: true, open: true, cwd: 'C:/work' }));
+  assert.match(html, /aria-label="Add tab"/);
+  assert.match(html, /role="menuitem"[^>]*><svg[^]*?Terminal/);
+  let state = { tabs: [], next: 1 };
+  const send = (type, id) => { state = terminalTabs(state, { type, id }); };
+  send('open');
+  send('open');
+  assert.equal(state.active, 2);
+  send('select', 1);
+  assert.equal(state.active, 1);
+  send('close', 1);
+  assert.equal(state.active, 2);
+  send('close', 2);
+  assert.equal(state.tabs.length, 0);
+  assert.equal(state.active, undefined);
 });
 
 test('slash suggestions follow the selected CLI and only match a leading command', () => {

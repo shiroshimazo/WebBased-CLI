@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Analytics03Icon, ArrowDown01Icon, ArrowRight01Icon, FilterMailIcon, Folder02Icon, Layers01Icon, PlusIcon, Search01Icon, Settings02Icon,
+  Analytics03Icon, ArrowDown01Icon, ArrowRight01Icon, ComputerTerminal01Icon, FilterMailIcon, Folder02Icon, Layers01Icon, PlusIcon, Search01Icon, Settings02Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Remold, useConnectorMotion } from '@remold-ui/react';
@@ -129,7 +129,7 @@ function ProjectTree({
 }
 
 export default function SidebarNav({
-  collapsed, onCollapse, threads, active, onSelect, onNewSession, onAddProject, themeLabel, onToggleTheme,
+  collapsed, onCollapse, threads, active, onSelect, onNewSession, onTerminal, onAddProject, themeLabel, onToggleTheme,
   onRenameThread, onDeleteThread,
 }) {
   const [closed, setClosed] = useState({});
@@ -198,7 +198,7 @@ export default function SidebarNav({
   function select(thread, cwd) {
     setMenu(null);
     if (thread) onSelect(thread);
-    else onNewSession(undefined, cwd);
+    else onNewSession(cwd);
     if (cwd === undefined) setClosed({});
     else setClosed({ ...closed, ['project-' + cwd]: false });
     dialog.current.close();
@@ -260,6 +260,7 @@ export default function SidebarNav({
         title={collapsed ? name : undefined}
         onClick={() => {
           if (newSession) return select();
+          if (name === 'Terminal') return onTerminal();
           setQuery('');
           setPanel(name);
         }}
@@ -429,6 +430,7 @@ export default function SidebarNav({
           );
         })}
         <h2 className="nav-heading nav-tools"><span>Tools</span></h2>
+        {action('Terminal', ComputerTerminal01Icon)}
         {action('Skills and MCP', Layers01Icon)}
         {action('Usage', Analytics03Icon)}
         <h2 className="nav-heading"><span>Account</span></h2>

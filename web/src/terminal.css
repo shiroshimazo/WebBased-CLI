@@ -1,3 +1,60 @@
+.terminal-toolbar, .terminal-tabs, .terminal-tab, .terminal-toolbar button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.terminal-toolbar {
+  position: relative;
+  flex: none;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-tabs {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.terminal-tab, .terminal-toolbar button {
+  flex: none;
+  border-radius: 9px;
+}
+
+.terminal-toolbar button {
+  height: 30px;
+  padding: 0 7px;
+  background: transparent;
+  color: var(--heading);
+  font: 500 12px var(--sans);
+  cursor: pointer;
+  border: 0;
+}
+
+.terminal-tab[data-active="true"] { background: var(--secondary); }
+.terminal-toolbar button:enabled:hover { background: var(--hover); }
+.terminal-toolbar button:focus-visible { outline-offset: -2px; }
+.terminal-toolbar button:disabled { opacity: .5; cursor: not-allowed; }
+
+.terminal-toolbar .terminal-menu {
+  right: 8px;
+  min-width: 0;
+  width: min(224px, 100% - 16px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  max-height: calc(100dvh - 140px);
+  overflow: auto;
+}
+
+.terminal-toolbar:has(.terminal-tabs:empty) .terminal-menu {
+  left: 8px;
+  right: auto;
+}
+
+.terminal-menu button { gap: 8px; }
+
 .terminal-view:not([hidden]) {
   flex: 1;
   min-width: 0;
