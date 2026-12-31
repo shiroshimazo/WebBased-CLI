@@ -220,19 +220,18 @@ body {
 }
 
 #right-panel {
-  flex: 0 0 clamp(200px, 21vw, 360px);
+  --panel-width: clamp(200px, 21vw, 360px);
+  flex: none;
+  width: calc(var(--panel-width) * var(--panel-open));
   margin-left: 0;
-}
-
-#right-panel[hidden] {
-  display: none;
+  margin-right: calc(8px * max(0, var(--panel-open)));
 }
 
 @media (max-width: 800px) {
   #right-panel {
     position: fixed;
     inset: var(--header-height) 0 0 auto;
-    width: min(320px, 100vw - 72px);
+    --panel-width: min(320px, 100vw - 72px);
     z-index: 2;
   }
 }

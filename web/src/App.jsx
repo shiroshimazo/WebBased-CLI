@@ -1,5 +1,6 @@
 import { loadSessions, saveSessions } from './history.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import ComposerView from './components/ComposerView.jsx';
 import { LayoutAlignLeftIcon, LayoutAlignRightIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -17,6 +18,7 @@ export default function App({ dark, onToggleTheme }) {
   const [attempt, setAttempt] = useState(0);
   const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
   const [rightOpen, setRightOpen] = useState(() => !window.matchMedia('(max-width: 800px)').matches);
+  const reduceMotion = useReducedMotion();
   const [initial] = useState(() => loadSessions(createId));
   const [threads, setThreads] = useState(initial.threads);
   const nextSession = useRef(initial.counter);
@@ -209,7 +211,14 @@ export default function App({ dark, onToggleTheme }) {
           ))}
         </main>
       </div>
-      <aside id="right-panel" aria-label="Right panel" hidden={!rightOpen} />
+      <motion.aside
+        id="right-panel"
+        aria-label="Right panel"
+        inert={!rightOpen}
+        initial={false}
+        animate={{ '--panel-open': rightOpen ? 1 : 0 }}
+        transition={reduceMotion ? { duration: 0 } : { type: 'spring', duration: 0.45, bounce: 0.2 }}
+      />
     </div>
   );
 }
