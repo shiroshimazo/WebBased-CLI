@@ -1,7 +1,7 @@
 import { loadSessions, saveSessions } from './history.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import ComposerView from './components/ComposerView.jsx';
-import { LayoutAlignLeftIcon, LayoutAlignRightIcon, Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
+import { LayoutAlignLeftIcon, LayoutAlignRightIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { getConfig, pickProjectFolder } from './api.js';
 import SidebarNav from './components/SidebarNav.jsx';
@@ -170,25 +170,6 @@ export default function App({ dark, onToggleTheme }) {
             onClick={() => setCollapsed(!collapsed)}
           >
             <HugeiconsIcon icon={collapsed ? LayoutAlignRightIcon : LayoutAlignLeftIcon} size={18} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary view-toggle"
-            onClick={() => updateThread(active, {
-              terminal: !current.terminal,
-              status: current.terminal === undefined ? 'Starting' : current.status,
-            })}
-          >
-            {current.terminal ? 'Composer' : 'Terminal'}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary theme-toggle"
-            aria-label={themeLabel}
-            title={themeLabel}
-            onClick={onToggleTheme}
-          >
-            <HugeiconsIcon icon={dark ? Sun03Icon : Moon02Icon} size={18} aria-hidden="true" />
           </button>
         </header>
         {storageError && <div role="alert">Browser storage unavailable or full. Chat history may not be saved.</div>}
