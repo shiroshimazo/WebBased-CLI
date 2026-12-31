@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Analytics03Icon, ArrowRight01Icon, Folder02Icon, Layers01Icon, PlusIcon, Search01Icon, Settings02Icon,
 } from '@hugeicons/core-free-icons';
@@ -10,6 +11,8 @@ import './sidebar.css';
 function folderName(cwd) {
   return cwd ? cwd.split(/[\\/]/).pop() || cwd : 'Home';
 }
+
+const threadKey = thread => thread.id ?? thread.name;
 
 function Icon({ icon, anchor }) {
   return (
@@ -23,7 +26,10 @@ function Highlight() {
   return <motion.span className="nav-highlight" layoutId="nav-active" aria-hidden="true" />;
 }
 
-function ProjectTree({ projectName, threads, active, select, trigger, expanded = true }) {
+function ProjectTree({
+  projectName, threads, active, select, trigger, expanded = true,
+  onSessionContextMenu, renaming, onRenameChange, onRenameCommit, onRenameCancel,
+}) {
   const root = useRef(null);
   const tracking = useConnectorMotion(root);
   const flyout = !trigger;
@@ -37,30 +43,67 @@ function ProjectTree({ projectName, threads, active, select, trigger, expanded =
           {projectName}
         </div>
       )}
-      {expanded && threads.map(({ name: thread, status }, index) => (
-        <motion.button
-          key={thread}
-          type="button"
-          className="nav-row nav-page"
-          {...tracking}
-          initial={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { delay: index * 0.035 } }}
-          data-rm-link={anchor}
-          data-rm-line={active === thread ? 'lit' : undefined}
-          aria-current={active === thread ? 'page' : undefined}
-          onClick={() => select(thread)}
-        >
-          {active === thread && (flyout ? <span className="nav-highlight" /> : <Highlight />)}
-          <span className="nav-label">{thread}</span>
-          <span className="nav-status" data-status={status}>{status}</span>
-        </motion.button>
-      ))}
+      {expanded && threads.map((thread, index) => {
+        const key = threadKey(thread);
+        const { name: threadName, status } = thread;
+        if (renaming?.id === key) {
+          return (
+            <motion.div
+              key={key}
+              className="nav-row nav-page nav-renaming"
+              {...tracking}
+              data-rm-link={anchor}
+              data-rm-line={active === key ? 'lit' : undefined}
+            >
+              <input
+                className="nav-rename"
+                aria-label="Session name"
+                value={renaming.value}
+                autoFocus
+                onFocus={e => e.currentTarget.select()}
+                onChange={e => onRenameChange(e.target.value)}
+                onBlur={onRenameCommit}
+                onKeyDown={e => {
+                  e.stopPropagation();
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    onRenameCancel();
+                  }
+                }}
+              />
+            </motion.div>
+          );
+        }
+        return (
+          <motion.button
+            key={key}
+            type="button"
+            className="nav-row nav-page"
+            {...tracking}
+            initial={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { delay: index * 0.035 } }}
+            data-rm-link={anchor}
+            data-rm-line={active === key ? 'lit' : undefined}
+            aria-current={active === key ? 'page' : undefined}
+            onClick={() => select(key)}
+            onContextMenu={event => onSessionContextMenu(event, thread)}
+          >
+            {active === key && (flyout ? <span className="nav-highlight" /> : <Highlight />)}
+            <span className="nav-label">{threadName}</span>
+            <span className="nav-status" data-status={status}>{status}</span>
+          </motion.button>
+        );
+      })}
     </Remold.Connectors>
   );
 }
 
 export default function SidebarNav({
   collapsed, onCollapse, threads, active, onSelect, onNewSession, onAddProject, themeLabel, onToggleTheme,
+  onRenameThread, onDeleteThread,
 }) {
   const [closed, setClosed] = useState({});
   const [picking, setPicking] = useState(false);
@@ -72,8 +115,33 @@ export default function SidebarNav({
   const [flyout, setFlyout] = useState(null);
   const timer = useRef();
   const trigger = useRef(null);
+  const [menu, setMenu] = useState(null);
+  const [renaming, setRenaming] = useState(null);
+  const menuRef = useRef(null);
+  const renameCancelled = useRef(false);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    if (!menu) return;
+    const closeOnPointerDown = event => {
+      if (!menuRef.current?.contains(event.target)) setMenu(null);
+    };
+    const closeOnKeyDown = event => {
+      if (event.key === 'Escape') setMenu(null);
+    };
+    const close = () => setMenu(null);
+    window.addEventListener('pointerdown', closeOnPointerDown);
+    window.addEventListener('keydown', closeOnKeyDown);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      window.removeEventListener('pointerdown', closeOnPointerDown);
+      window.removeEventListener('keydown', closeOnKeyDown);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [menu]);
 
   useEffect(() => {
     if (panel) dialog.current.showModal();
@@ -95,12 +163,57 @@ export default function SidebarNav({
   }
 
   function select(thread) {
+    setMenu(null);
     if (thread) onSelect(thread);
     else onNewSession();
     setClosed({});
     dialog.current.close();
     if (flyout) dismiss();
     if (window.matchMedia('(max-width: 800px)').matches) onCollapse();
+  }
+
+  function openSessionMenu(event, thread) {
+    event.preventDefault();
+    event.stopPropagation();
+    clearTimeout(timer.current);
+    setMenu({
+      id: threadKey(thread),
+      x: Math.max(8, Math.min(event.clientX, window.innerWidth - 184)),
+      y: Math.max(8, Math.min(event.clientY, window.innerHeight - 92)),
+    });
+  }
+
+  function startRename(id) {
+    const thread = threads.find(item => threadKey(item) === id);
+    if (!thread) return;
+    renameCancelled.current = false;
+    setMenu(null);
+    setRenaming({ id, value: thread.name, original: thread.name });
+  }
+
+  function renameChange(value) {
+    setRenaming(current => (current ? { ...current, value } : current));
+  }
+
+  function commitRename() {
+    if (renameCancelled.current) {
+      renameCancelled.current = false;
+      return;
+    }
+    if (!renaming) return;
+    const value = renaming.value.trim();
+    if (value && value !== renaming.original) onRenameThread?.(renaming.id, value);
+    setRenaming(null);
+  }
+
+  function cancelRename() {
+    renameCancelled.current = true;
+    setRenaming(null);
+  }
+
+  function deleteSession(id) {
+    setMenu(null);
+    onDeleteThread?.(id);
   }
 
   function action(name, icon) {
@@ -150,6 +263,7 @@ export default function SidebarNav({
         animate={{ width: collapsed ? 56 : 230 }}
         onKeyDown={(event) => {
           if (event.key !== 'Escape') return;
+          if (menu) { setMenu(null); return; }
           if (flyout) dismiss();
           else if (window.matchMedia('(max-width: 800px)').matches) onCollapse();
         }}
@@ -178,7 +292,7 @@ export default function SidebarNav({
           const projectKey = 'project-' + index;
           const expanded = !collapsed && !closed[projectKey];
           const showing = flyout?.key === projectKey;
-          const isCurrent = projectThreads.some(thread => thread.name === active);
+          const isCurrent = projectThreads.some(thread => threadKey(thread) === active);
           const reveal = event => show(event.currentTarget, projectKey);
           return (
             <motion.div
@@ -186,11 +300,11 @@ export default function SidebarNav({
               layout="position"
               className="nav-project"
               onBlur={(event) => {
-                if (showing && !event.currentTarget.contains(event.relatedTarget)) setFlyout(null);
+                if (showing && !menu && !event.currentTarget.contains(event.relatedTarget)) setFlyout(null);
               }}
               onPointerEnter={() => clearTimeout(timer.current)}
               onPointerLeave={() => {
-                if (showing) timer.current = setTimeout(() => setFlyout(null), 140);
+                if (showing && !menu && !renaming) timer.current = setTimeout(() => setFlyout(null), 140);
               }}
             >
               <ProjectTree
@@ -199,6 +313,11 @@ export default function SidebarNav({
                 active={active}
                 select={select}
                 expanded={expanded}
+                onSessionContextMenu={openSessionMenu}
+                renaming={renaming}
+                onRenameChange={renameChange}
+                onRenameCommit={commitRename}
+                onRenameCancel={cancelRename}
                 trigger={
                   <button
                     type="button"
@@ -229,7 +348,17 @@ export default function SidebarNav({
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     onPointerEnter={() => clearTimeout(timer.current)}
                   >
-                    <ProjectTree projectName={projectName} threads={projectThreads} active={active} select={select} />
+                    <ProjectTree
+                      projectName={projectName}
+                      threads={projectThreads}
+                      active={active}
+                      select={select}
+                      onSessionContextMenu={openSessionMenu}
+                      renaming={renaming}
+                      onRenameChange={renameChange}
+                      onRenameCommit={commitRename}
+                      onRenameCancel={cancelRename}
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -248,8 +377,8 @@ export default function SidebarNav({
               <input type="search" autoFocus aria-label="Search projects and threads" placeholder="Search projects and threads"
                 value={query} onChange={(event) => setQuery(event.target.value)} />
               {!matches.length && <p>No matching projects or threads.</p>}
-              {matches.map(({ name: thread, cwd }) => (
-                <button className="nav-row" key={thread} type="button" onClick={() => select(thread)} title={cwd}>{folderName(cwd)} / {thread}</button>
+              {matches.map(thread => (
+                <button className="nav-row" key={threadKey(thread)} type="button" onClick={() => select(threadKey(thread))} title={thread.cwd}>{folderName(thread.cwd)} / {thread.name}</button>
               ))}
             </>
           )}
@@ -264,6 +393,13 @@ export default function SidebarNav({
           <form method="dialog"><button className="btn btn-secondary">Close</button></form>
         </dialog>
       </motion.nav>
+      {menu && createPortal(
+        <div ref={menuRef} className="nav-menu" role="menu" aria-label="Session options" style={{ left: menu.x, top: menu.y }}>
+          <button type="button" role="menuitem" className="nav-menu-item" onClick={() => startRename(menu.id)}>Rename</button>
+          <button type="button" role="menuitem" className="nav-menu-item nav-menu-delete" onClick={() => deleteSession(menu.id)}>Delete session</button>
+        </div>,
+        document.body
+      )}
     </MotionConfig>
   );
 }

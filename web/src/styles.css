@@ -215,16 +215,8 @@ body {
   overflow: hidden;
 }
 
-.project-label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--muted);
-  font-size: 13px;
-}
-
 @media (max-width: 560px) {
-  .sidebar[data-collapsed="false"] + .workspace :is(.project-label, .view-toggle) {
+  .sidebar[data-collapsed="false"] + .workspace .view-toggle {
     display: none;
   }
 }

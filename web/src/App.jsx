@@ -6,6 +6,8 @@ import { getConfig, pickProjectFolder } from './api.js';
 import SidebarNav from './components/SidebarNav.jsx';
 import TerminalView from './components/TerminalView.jsx';
 
+function createId() { return Math.random().toString(36).slice(2, 10); }
+
 function initialThreads() {
   let paths = [];
   try {
@@ -15,7 +17,7 @@ function initialThreads() {
     // Storage may be disabled.
   }
   return [null, ...new Set(paths)].map((cwd, index) => ({
-    name: 'Session ' + (index + 1), status: 'Ready', cwd,
+    id: createId(), name: 'Session ' + (index + 1), status: 'Ready', cwd,
   }));
 }
 
@@ -28,19 +30,47 @@ export default function App({ dark, onToggleTheme }) {
   const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
   const [threads, setThreads] = useState(initialThreads);
   const nextSession = useRef(threads.length);
-  const [active, setActive] = useState(threads[0].name);
-  const current = threads.find(item => item.name === active);
+  const [active, setActive] = useState(threads[0].id);
+  const current = threads.find(item => item.id === active);
 
-  function updateThread(name, changes) {
-    setThreads(items => items.map(item => item.name === name ? { ...item, ...changes } : item));
+  function updateThread(id, changes) {
+    setThreads(items => items.map(item => item.id === id ? { ...item, ...changes } : item));
   }
 
-  function newSession(command, cwd = current.cwd) {
+  function saveProjects(items) {
+    const paths = new Set(items.map(item => item.cwd).filter(Boolean));
+    try {
+      localStorage.setItem('projects', JSON.stringify([...paths]));
+    } catch {
+      // The project is still available until reload.
+    }
+  }
+
+  function newSession(command, cwd = current?.cwd) {
+    const id = createId();
     const name = `Session ${++nextSession.current}`;
     setThreads(items => [...items, command
-      ? { name, cwd, status: 'Starting', terminal: true, command }
-      : { name, cwd, status: 'Ready' }]);
-    setActive(name);
+      ? { id, name, cwd, status: 'Starting', terminal: true, command }
+      : { id, name, cwd, status: 'Ready' }]);
+    setActive(id);
+  }
+
+  function renameThread(id, name) {
+    updateThread(id, { name });
+  }
+
+  function deleteThread(id) {
+    const remaining = threads.filter(item => item.id !== id);
+    let next = remaining;
+    if (!remaining.length) {
+      next = [{ id: createId(), name: `Session ${++nextSession.current}`, cwd: null, status: 'Ready' }];
+    }
+    if (active === id) {
+      const index = Math.max(0, Math.min(threads.findIndex(item => item.id === id), next.length - 1));
+      setActive(next[index].id);
+    }
+    setThreads(next);
+    saveProjects(next);
   }
 
   async function addProject() {
@@ -48,16 +78,10 @@ export default function App({ dark, onToggleTheme }) {
     if (!path) return;
     const existing = threads.find(thread => (thread.cwd ?? config.home).toLowerCase() === path.toLowerCase());
     if (existing) {
-      setActive(existing.name);
+      setActive(existing.id);
       return true;
     }
-    const paths = new Set(threads.map(thread => thread.cwd).filter(Boolean));
-    paths.add(path);
-    try {
-      localStorage.setItem('projects', JSON.stringify([...paths]));
-    } catch {
-      // The project is still available until reload.
-    }
+    saveProjects([...threads, { cwd: path }]);
     newSession(undefined, path);
     return true;
   }
@@ -138,6 +162,8 @@ export default function App({ dark, onToggleTheme }) {
         onSelect={setActive}
         onNewSession={newSession}
         onAddProject={addProject}
+        onRenameThread={renameThread}
+        onDeleteThread={deleteThread}
         themeLabel={themeLabel}
         onToggleTheme={onToggleTheme}
       />
@@ -153,7 +179,6 @@ export default function App({ dark, onToggleTheme }) {
           >
             <HugeiconsIcon icon={collapsed ? LayoutAlignRightIcon : LayoutAlignLeftIcon} size={18} aria-hidden="true" />
           </button>
-          {!current.terminal && <span className="project-label" title={current.cwd ?? config.home}>{current.cwd ?? config.home}</span>}
           <button
             type="button"
             className="btn btn-secondary view-toggle"
@@ -175,16 +200,16 @@ export default function App({ dark, onToggleTheme }) {
           </button>
         </header>
         <main className="app-main">
-          {threads.map(({ name, terminal, command, cwd }) => (
-            <Fragment key={name}>
-              <ComposerView active={active === name && !terminal} clis={config.clis} token={config.token} cwd={cwd ?? config.home} onLaunch={newSession} />
+          {threads.map(({ id, terminal, command, cwd }) => (
+            <Fragment key={id}>
+              <ComposerView active={active === id && !terminal} clis={config.clis} token={config.token} cwd={cwd ?? config.home} onLaunch={newSession} />
               {terminal !== undefined && (
                 <TerminalView
                   token={config.token}
                   cwd={cwd ?? config.home}
                   command={command}
-                  active={active === name && terminal}
-                  onStatus={status => updateThread(name, { status })}
+                  active={active === id && terminal}
+                  onStatus={status => updateThread(id, { status })}
                 />
               )}
             </Fragment>
