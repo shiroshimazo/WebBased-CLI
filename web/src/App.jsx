@@ -7,6 +7,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { getConfig, pickProjectFolder } from './api.js';
 import SidebarNav from './components/SidebarNav.jsx';
 import ProjectPanel from './components/ProjectPanel.jsx';
+import { usePanelResize } from './components/usePanelResize.jsx';
 
 function createId() { return Math.random().toString(36).slice(2, 10); }
 
@@ -19,6 +20,7 @@ export default function App({ dark, onToggleTheme }) {
   const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 800px)').matches);
   const [rightOpen, setRightOpen] = useState(() => !window.matchMedia('(max-width: 800px)').matches);
   const panel = useRef(null);
+  const right = usePanelResize('right');
   const reduceMotion = useReducedMotion();
   const [initial] = useState(() => loadSessions(createId));
   const [threads, setThreads] = useState(initial.threads);
@@ -221,13 +223,14 @@ export default function App({ dark, onToggleTheme }) {
           ))}
         </main>
       </div>
+      {rightOpen && right.divider}
       <motion.aside
         id="right-panel"
         aria-label="Right panel"
         inert={!rightOpen}
         initial={false}
-        animate={{ '--panel-open': rightOpen ? 1 : 0 }}
-        transition={reduceMotion ? { duration: 0 } : { type: 'spring', duration: 0.45, bounce: 0.2 }}
+        animate={{ '--panel-open': rightOpen ? 1 : 0, '--desktop-width': right.width }}
+        transition={reduceMotion || right.dragging ? { duration: 0 } : { type: 'spring', duration: 0.45, bounce: 0.2 }}
       >
         {[...projects].map(cwd => (
           <ProjectPanel key={cwd} ref={cwd === project ? panel : null} cwd={cwd} token={config.token}

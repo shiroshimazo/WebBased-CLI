@@ -49,6 +49,12 @@ test('sidebar groups sessions by full project path', async t => {
   assert.match(html, /ew-resize/);
   const collapsed = renderToStaticMarkup(createElement(SidebarNav, { threads, collapsed: true }));
   assert.doesNotMatch(collapsed, /aria-label="Resize sidebar"/);
+  const { usePanelResize } = await server.ssrLoadModule('/src/components/usePanelResize.jsx');
+  function RightDivider() {
+    return usePanelResize('right').divider;
+  }
+  const right = renderToStaticMarkup(createElement(RightDivider));
+  assert.match(right, /aria-controls="right-panel"[^>]*aria-valuemin="200"[^>]*aria-valuemax="400"/);
   assert.match(html, /aria-label="Terminal"/);
   assert.equal(html.match(/aria-label="app"/g).length, 2);
   assert.equal(html.match(/aria-label="Sort sessions in app"/g).length, 2);
