@@ -13,7 +13,7 @@
   max-width: 100%;
   overflow: hidden auto;
   scrollbar-width: thin;
-  padding: 0 10px 10px;
+  padding: 0 8px 8px;
   background: var(--surface);
   white-space: nowrap;
   z-index: 2;
@@ -24,7 +24,7 @@
   align-items: center;
   height: 32px;
   position: relative;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   padding: 0 8px;
   border: 0;
@@ -136,9 +136,9 @@ button.nav-row.nav-new-session {
 .nav-heading {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
-  padding: 18px 8px 6px;
+  padding: 16px 8px 8px;
   color: var(--muted);
   font: 400 10px var(--sans);
   text-transform: uppercase;
@@ -157,7 +157,7 @@ button.nav-row.nav-new-session {
   place-items: center;
   width: 26px;
   height: 26px;
-  margin: -5px -3px;
+  margin: -4px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -295,7 +295,7 @@ button.nav-row.nav-new-session {
 }
 
 .nav-page {
-  margin-left: 30px;
+  margin-left: 32px;
   font-weight: 400;
 }
 

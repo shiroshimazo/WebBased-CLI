@@ -1,6 +1,6 @@
 /* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
 /* ---------- Composer ---------- */
-.dm-cpx{display:flex;flex-direction:column;justify-content:flex-end;gap:14px;overflow-anchor:none;container-type:inline-size}
+.dm-cpx{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;overflow-anchor:none;container-type:inline-size}
 /* neither the composer nor the box it sits in anchors the page's scroll, so the page stays put as the thread grows and clears */
 .dm-stage-in:has(>.dm-cpx){overflow-anchor:none}
 /* no room is kept for the conversation (owner, 18 Nov): the thread and the box grow together (grow()) and stay centred in the
@@ -51,7 +51,7 @@
 .dm-cpx-att .dm-fchip.dm-ld{color:var(--dm-muted)}
 .dm-cpx-att .dm-fchip.dm-err{color:var(--dm-bad);background:var(--dm-bad-bg);box-shadow:none}
 .dm-cpx-att .dm-fchip.dm-err .dm-rt{color:var(--dm-bad)}
-.dm-cpx-ta{display:block;width:100%;border:0;outline:0;resize:none;background:none;color:var(--dm-fg);font:inherit;font-size:14px;line-height:1.5;padding:14px 16px var(--dm-s-1);min-height:54px;max-height:160px;transition:color .32s}
+.dm-cpx-ta{display:block;width:100%;border:0;outline:0;resize:none;background:none;color:var(--dm-fg);font:inherit;font-size:14px;line-height:1.5;padding:16px 16px var(--dm-s-1);min-height:54px;max-height:160px;transition:color .32s}
 .dm-cpx-ta::placeholder{color:var(--dm-muted)}
 .dm-cpx-box[data-mode="voice"] .dm-cpx-ta{color:var(--dm-fg2)}
 .dm-cpx-rows{display:grid;padding:4px 16px 16px}
@@ -61,7 +61,7 @@
 .dm-cpx-box[data-mode="voice"] .dm-cpx-voice{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition-delay:0s}
 .dm-cpx-bar>.dm-ib{width:32px;height:32px;flex:none}
 .dm-cpx-add[aria-expanded="true"]{background:var(--dm-chip);color:var(--dm-fg)}
-.dm-cpx-bar .dm-chip{height:32px;padding:0 10px;gap:6px;background:none;min-width:0;font-size:13px;color:var(--dm-fg2)}
+.dm-cpx-bar .dm-chip{height:32px;padding:0 8px;gap:8px;background:none;min-width:0;font-size:13px;color:var(--dm-fg2)}
 .dm-cpx-bar .dm-chip[aria-expanded="true"]{background:var(--dm-row);color:var(--dm-fg)}
 @media (hover:hover) and (pointer:fine){.dm-cpx-bar .dm-chip:hover{background:var(--dm-row);color:var(--dm-fg)}}
 .dm-cpx-bar .dm-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
