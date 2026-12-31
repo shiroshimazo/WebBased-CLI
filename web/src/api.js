@@ -56,7 +56,7 @@ export function pickProjectFolder(token) {
   }, 'Could not open the folder picker.');
 }
 
-export async function* streamAnswer(token, body, signal) {
+export async function* streamAnswer(token, body, signal, onReady) {
   const response = await fetch('/api/answer', {
     method: 'POST',
     headers: { 'x-website-cli-token': token, 'Content-Type': 'application/json' },
@@ -69,6 +69,7 @@ export async function* streamAnswer(token, body, signal) {
     const data = await response.json().catch(() => null);
     throw new Error(data?.error || 'Could not start the answer.');
   }
+  onReady?.();
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let pending = '';
   try {

@@ -62,3 +62,19 @@ test('slash suggestions follow the selected CLI and only match a leading command
   assert.deepEqual(matchCommands(slashCommands.codex, '/cos'), []);
   assert.deepEqual(matchCommands(undefined, '/'), []);
 });
+
+test('live answers show the Thinking trace while streaming and a timed summary when done', async t => {
+  const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
+  t.after(() => server.close());
+  const { LiveAnswer } = await server.ssrLoadModule('/src/components/designme/live-answer/LiveAnswer.tsx');
+  const render = state => renderToStaticMarkup(createElement(LiveAnswer, { turns: [{
+    state, text: 'Response text', thoughtFor: 5,
+    steps: [{ label: 'Stream answer', state: state === 'done' ? 'done' : 'running' }],
+  }] }));
+  assert.match(render('thinking'), /dm-tk-title[^>]*>Thinking/);
+  const streaming = render('answering');
+  assert.match(streaming, /data-style="soft"[^>]*class="dm-tk /);
+  assert.match(streaming, /Stream answer/);
+  assert.match(streaming.replace(/<[^>]+>/g, ''), /Response text/);
+  assert.match(render('done'), /Answer ready.*5s/);
+});

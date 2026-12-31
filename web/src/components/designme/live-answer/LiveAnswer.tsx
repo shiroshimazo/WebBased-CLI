@@ -1,6 +1,7 @@
 'use client';
 import { Fragment, useState, type CSSProperties } from 'react';
 import { cx } from '../lib/cx';
+import { Thinking, type ThinkingStep } from '../thinking/Thinking';
 import { useCopied, useSeconds } from '../lib/hooks';
 import { Icon } from '../lib/icons';
 import { avatarInk, enter, Fold, SwapIcon, Think, Tip, useGrow } from '../lib/motion';
@@ -36,6 +37,7 @@ export interface AnswerTurn {
   text?: string;
   /** What the agent did before it answered, listed under a toggle that counts them, like "3 steps · 2s" */
   thoughts?: string[];
+  steps?: ThinkingStep[];
   /** Seconds it thought for. Leave it out to count while thinking */
   thoughtFor?: number;
   sources?: AnswerSource[];
@@ -88,7 +90,7 @@ interface TurnProps {
 function Turn({ turn, followUps, onFollowUp, onRetry, onRate, onCopy, onSourceClick }: TurnProps) {
   const { state, text = '', thoughts, sources = [] } = turn;
   const done = state === 'done';
-  const counted = useSeconds(state === 'thinking' && turn.thoughtFor === undefined);
+  const counted = useSeconds(!turn.steps && state === 'thinking' && turn.thoughtFor === undefined);
   const [thoughtsOpen, setThoughtsOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   // hovering a citation or a source previews it, a click pins it until the next click
@@ -107,7 +109,10 @@ function Turn({ turn, followUps, onFollowUp, onRetry, onRate, onCopy, onSourceCl
 
   return (
     <div className="dm-lva-turn">
-      {state === 'thinking' && (
+      {turn.steps?.length ? (
+        <Thinking steps={turn.steps} running={!done} seconds={turn.thoughtFor}
+          title="Thinking" summary="Answer ready" />
+      ) : state === 'thinking' && (
         <div className="dm-lva-th dm-enter">
           <span style={{ color: 'var(--dm-fg2)', display: 'grid' }}><Think /></span><span className="dm-shim">Thinking</span>
         </div>

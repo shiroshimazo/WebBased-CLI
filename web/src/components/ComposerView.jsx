@@ -99,7 +99,10 @@ export default function ComposerView({ active, clis = [], token, cwd }) {
     setError('');
     const key = ++nextId.current;
     const summary = [question, ...sent.map(file => file.label)].filter(Boolean).join('\n');
-    const turn = { key, question: summary, text: '', state: 'thinking', cli: selection.cli };
+    const started = performance.now();
+    let stepStart = started;
+    let steps = [{ label: 'Prepare request', state: 'running' }];
+    const turn = { key, steps, question: summary, text: '', state: 'thinking', cli: selection.cli };
     const history = [];
     let remaining = 64000;
     for (let i = messages.length - 1; i >= 0; i--) {
@@ -113,18 +116,31 @@ export default function ComposerView({ active, clis = [], token, cwd }) {
     function update(changes) {
       setMessages(items => items.map(item => item.key === key ? { ...item, ...changes } : item));
     }
+    function advance(result, next) {
+      const now = performance.now();
+      const time = ((now - stepStart) / 1000).toFixed(1) + 's';
+      stepStart = now;
+      steps = [...steps.slice(0, -1), { ...steps.at(-1), state: 'done', result, time }];
+      if (next) steps.push({ label: next, state: 'running' });
+      update({ steps });
+    }
     let answer = '';
     try {
       if (!selection.cli) throw new Error('Install a supported CLI to send messages.');
       const prompt = await withAttachments(question, sent);
       const body = { ...selection, cwd, mode, question: prompt, history };
-      for await (const chunk of streamAnswer(token, body, controller.signal)) {
+      advance(sent.length ? sent.map(file => file.label).join(', ') : selection.model || 'Default model',
+        'Connect to ' + selection.cli);
+      const ready = () => advance('Request accepted', 'Wait for response');
+      for await (const chunk of streamAnswer(token, body, controller.signal, ready)) {
+        if (!answer) advance('Response started', 'Stream answer');
         answer += chunk;
         update({ state: 'answering', text: answer });
       }
-      update({ state: 'done', complete: true, prompt });
+      advance('Response complete');
+      update({ state: 'done', complete: true, prompt, thoughtFor: Math.round((stepStart - started) / 1000) });
     } catch (err) {
-      update({ state: answer ? 'done' : 'waiting' });
+      update({ state: answer ? 'done' : 'waiting', steps: undefined });
       setError(controller.signal.aborted ? 'Stopped.' : err.message);
       if (!answer) {
         setText(draft => draft || question);

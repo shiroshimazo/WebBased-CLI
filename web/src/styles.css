@@ -247,6 +247,8 @@ body {
   overflow: auto;
 }
 
+.dm-lva-turn > .dm-tk { margin-inline: 0; }
+
 .composer-view .local-picker {
   width: min(468px, calc(100cqw - 8px));
   padding: 10px;
