@@ -250,9 +250,9 @@ body {
 .dm-lva-turn > .dm-tk { margin-inline: 0; }
 
 .composer-view .local-picker {
-  width: min(463px, calc(100cqw - 13px));
-  padding: 7.5px 10px;
-  max-height: calc(100dvh - 29px);
+  width: min(458px, calc(100cqw - 18px));
+  padding: 5px 10px;
+  max-height: calc(100dvh - 34px);
   overflow: auto;
 }
 
@@ -350,6 +350,8 @@ body {
   margin: auto;
 }
 
+:root[data-theme] .dm-cpx .dm-mx-glide[data-hg="b"]::before,
+:root[data-theme] .dm-cpx .dm-mx-glide[data-hg="a"]::after,
 :root[data-theme] .dm-cpx :is(.dm-ib, .dm-chip, .dm-mi, .picker-choice, .dm-x, .dm-rt, .slash-menu [role=option]) {
   border-radius: 18px !important;
   corner-shape: squircle !important;
@@ -524,9 +526,9 @@ body {
 .slash-menu {
   position: absolute;
   inset: auto 0 calc(100% + 8px);
-  margin-inline: 2.5px;
+  margin-inline: 5px;
   z-index: 5;
-  padding: 5.5px 8px;
+  padding: 3px 8px;
   background: var(--dm-surface);
   color: var(--dm-fg);
   outline: 1px solid var(--dm-chip);

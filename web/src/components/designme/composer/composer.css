@@ -79,7 +79,8 @@
 @keyframes dm-cpxrec{50%{opacity:.35}}
 .dm-cpx-tm{font-size:13px;margin-left:var(--dm-s-1)}
 .dm-cpx-voice .dm-pill{flex:none}
-.dm-cpx :is(.dm-pp-plus,.dm-pp-ctx,.dm-pp-mode){width:259px;padding-block:3.5px}
+.dm-cpx :is(.dm-pp-plus,.dm-pp-ctx,.dm-pp-mode){width:254px;padding-block:3.5px}
+.dm-cpx .dm-pop .dm-mi{padding-block:6px}
 :root[data-theme] .dm-cpx :is(.dm-pp-plus,.dm-pp-ctx,.dm-pp-mode){--dm-pop-r:24px;border-radius:24px!important;corner-shape:squircle!important;box-shadow:none!important;outline:1px solid #E5E5E5;outline-offset:-1px}
 .dm-cpx-bar>.dm-cpx-send{flex:none}
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink Send alone presses */
