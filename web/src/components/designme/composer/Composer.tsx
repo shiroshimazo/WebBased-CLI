@@ -191,7 +191,7 @@ export function Composer({
   const endDictation = (keep: boolean) => { if (!keep) setText(before.current); onDictationEnd?.(keep); ta.current?.focus({ preventScroll: true }); };
 
   // send waits for text or a file, and for every file to finish loading
-  const canSend = (!!text.trim() || files.length > 0) && !files.some(f => f.status === 'loading' || f.status === 'error');
+  const canSend = !leaving.length && (!!text.trim() || files.length > 0) && !files.some(f => f.status === 'loading' || f.status === 'error');
   const submit = () => {
     if (!canSend || busy) return;
     onSubmit?.({ text: text.trim(), attachments: files });
@@ -223,7 +223,7 @@ export function Composer({
           }} />
         <div className="dm-cpx-rows">
           <div className="dm-cpx-bar" inert={dictating}>
-            {onAdd && <Tip label="Attach a file or a frame" off={pop === 'plus'}><button type="button" className="dm-ib dm-cpx-add dm-mx-press" aria-label="Attach" {...trigger('plus')}><HugeiconsIcon icon={AttachmentIcon} size={18} aria-hidden="true" /></button></Tip>}
+            {onAdd && <Tip label="Attach files" off={pop === 'plus'}><button type="button" className="dm-ib dm-cpx-add dm-mx-press" aria-label="Attach" {...trigger('plus')}><HugeiconsIcon icon={AttachmentIcon} size={18} aria-hidden="true" /></button></Tip>}
             {ctxOpt && <Tip label="What the agent works on" off={pop === 'ctx'}><button type="button" className="dm-chip dm-cpx-ctx dm-mx-ic" {...trigger('ctx')}><SwapIcon id={ctxOpt.value}><Icon name={ctxOpt.icon ?? 'folder'} /></SwapIcon><Swap className="dm-cpx-ctx-n dm-mx-w">{ctxOpt.label ?? ctxOpt.value}</Swap><Icon name="chev-d" size="xs" /></button></Tip>}
             <span className="dm-sp" />
             {mdOpt && <Tip label="What the agent may do" off={pop === 'mode'}><button type="button" className="dm-chip dm-cpx-mode dm-mx-ic" {...trigger('mode')}><SwapIcon id={mdOpt.value}><Icon name={mdOpt.icon ?? 'edit'} /></SwapIcon><Swap className="dm-cpx-mode-n dm-mx-w">{mdOpt.label ?? mdOpt.value}</Swap><Icon name="chev-d" size="xs" /></button></Tip>}

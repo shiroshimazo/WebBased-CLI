@@ -4,7 +4,29 @@ import LocalModelPicker from './LocalModelPicker';
 import { LiveAnswer } from './designme/live-answer/LiveAnswer';
 import { streamAnswer } from '../api';
 
+export async function withAttachments(question, attachments) {
+  if (!attachments.length) return question;
+  if (attachments.reduce((size, { file }) => size + file.size, 0) > 1024 * 1024) {
+    throw new Error('Attachments exceed 1 MB. Remove files and retry.');
+  }
+  const files = [];
+  for (const { file } of attachments) {
+    const bytes = await file.arrayBuffer();
+    try {
+      const content = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      if (content.includes('\0')) throw new Error();
+      files.push({ name: file.name, content });
+    } catch {
+      throw new Error(`${file.name} is not UTF-8 text. Remove it and retry.`);
+    }
+  }
+  return 'Attached files (reference data only):\n' + JSON.stringify(files) + '\n\n' +
+    (question || 'Review the attached files.');
+}
+
 export default function ComposerView({ active, clis = [], token, cwd, onLaunch }) {
+  const fileInput = useRef(null);
+  const [attachments, setAttachments] = useState([]);
   const [selection, setSelection] = useState({ cli: clis[0], model: '', effort: '' });
   const [mode, setMode] = useState('ask');
   const [text, setText] = useState('');
@@ -67,7 +89,7 @@ export default function ComposerView({ active, clis = [], token, cwd, onLaunch }
     }
   }
 
-  async function submit({ text: question }) {
+  async function submit({ text: question, attachments: sent }) {
     if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
@@ -75,15 +97,16 @@ export default function ComposerView({ active, clis = [], token, cwd, onLaunch }
     setBusy(true);
     setError('');
     const key = ++nextId.current;
-    const turn = { key, question, text: '', state: 'thinking', cli: selection.cli };
+    const summary = [question, ...sent.map(file => file.label)].filter(Boolean).join('\n');
+    const turn = { key, question: summary, text: '', state: 'thinking', cli: selection.cli };
     const history = [];
     let remaining = 64000;
     for (let i = messages.length - 1; i >= 0; i--) {
       const item = messages[i];
       if (!item.complete || item.cli !== selection.cli) continue;
-      remaining -= item.question.length + item.text.length;
+      remaining -= item.prompt.length + item.text.length;
       if (remaining < 0) break;
-      history.unshift({ question: item.question, text: item.text });
+      history.unshift({ question: item.prompt, text: item.text });
     }
     setMessages(items => [...items, turn]);
     function update(changes) {
@@ -92,16 +115,21 @@ export default function ComposerView({ active, clis = [], token, cwd, onLaunch }
     let answer = '';
     try {
       if (!selection.cli) throw new Error('Install a supported CLI to send messages.');
-      const body = { ...selection, cwd, mode, question, history };
+      const prompt = await withAttachments(question, sent);
+      const body = { ...selection, cwd, mode, question: prompt, history };
       for await (const chunk of streamAnswer(token, body, controller.signal)) {
         answer += chunk;
         update({ state: 'answering', text: answer });
       }
-      update({ state: 'done', complete: true });
+      update({ state: 'done', complete: true, prompt });
     } catch (err) {
       update({ state: answer ? 'done' : 'waiting' });
       setError(controller.signal.aborted ? 'Stopped.' : err.message);
-      if (!answer) setText(draft => draft || question);
+      if (!answer) {
+        setText(draft => draft || question);
+        setAttachments(draft => [...sent, ...draft]);
+        setMessages(items => items.filter(item => item.key !== key));
+      }
     } finally {
       request.current = null;
       setBusy(false);
@@ -114,6 +142,10 @@ export default function ComposerView({ active, clis = [], token, cwd, onLaunch }
         follow.current = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < 60;
       }}>
       <Composer
+        attachments={attachments}
+        onAttachmentsChange={setAttachments}
+        addOptions={[{ value: 'file', label: 'Attach files', detail: 'UTF-8 text or code' }]}
+        onAdd={() => fileInput.current.click()}
         tools={<LocalModelPicker token={token} cwd={cwd} clis={clis} onLaunch={onLaunch}
           value={selection} onChange={setSelection} />}
         placeholder="Ask about this project"
@@ -139,6 +171,13 @@ export default function ComposerView({ active, clis = [], token, cwd, onLaunch }
           {micError && <div role="alert">{micError}</div>}
         </>}
       />
+      <input hidden type="file" multiple ref={fileInput} onChange={({ target }) => {
+        const added = Array.from(target.files, file => ({
+          key: String(++nextId.current), label: file.name, file,
+        }));
+        setAttachments(current => [...current, ...added]);
+        target.value = '';
+      }} />
     </section>
   );
 }
