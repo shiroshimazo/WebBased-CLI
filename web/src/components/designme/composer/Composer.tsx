@@ -86,8 +86,8 @@ const ADD: ComposerOption[] = [
 ];
 const MODES: ComposerOption[] = [
   { value: 'ask', label: 'Ask', detail: 'Answer only, change nothing', icon: 'eye' },
-  { value: 'edit', label: 'Edit', detail: 'Change frames on a new page', icon: 'edit' },
-  { value: 'plan', label: 'Plan', detail: 'Propose steps before it starts', icon: 'list' }
+  { value: 'edit', label: 'Edit', detail: 'Make changes in the working folder', icon: 'edit' },
+  { value: 'plan', label: 'Plan', detail: 'Propose steps without changing files', icon: 'list' }
 ];
 const PLACEHOLDER = 'Ask the design agent, or attach a frame';
 
@@ -218,12 +218,12 @@ export function Composer({
           readOnly={dictating}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => {
-            if (e.key === 'Enter' && !e.shiftKey && !dictating) { e.preventDefault(); submit(); }
+            if (e.key === 'Enter' && !e.shiftKey && !dictating && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
             if (e.key === 'Escape' && dictating) endDictation(false);
           }} />
         <div className="dm-cpx-rows">
           <div className="dm-cpx-bar" inert={dictating}>
-            <Tip label="Attach a file or a frame" off={pop === 'plus'}><button type="button" className="dm-ib dm-cpx-add dm-mx-press" aria-label="Attach" {...trigger('plus')}><HugeiconsIcon icon={AttachmentIcon} size={18} aria-hidden="true" /></button></Tip>
+            {onAdd && <Tip label="Attach a file or a frame" off={pop === 'plus'}><button type="button" className="dm-ib dm-cpx-add dm-mx-press" aria-label="Attach" {...trigger('plus')}><HugeiconsIcon icon={AttachmentIcon} size={18} aria-hidden="true" /></button></Tip>}
             {ctxOpt && <Tip label="What the agent works on" off={pop === 'ctx'}><button type="button" className="dm-chip dm-cpx-ctx dm-mx-ic" {...trigger('ctx')}><SwapIcon id={ctxOpt.value}><Icon name={ctxOpt.icon ?? 'folder'} /></SwapIcon><Swap className="dm-cpx-ctx-n dm-mx-w">{ctxOpt.label ?? ctxOpt.value}</Swap><Icon name="chev-d" size="xs" /></button></Tip>}
             <span className="dm-sp" />
             {mdOpt && <Tip label="What the agent may do" off={pop === 'mode'}><button type="button" className="dm-chip dm-cpx-mode dm-mx-ic" {...trigger('mode')}><SwapIcon id={mdOpt.value}><Icon name={mdOpt.icon ?? 'edit'} /></SwapIcon><Swap className="dm-cpx-mode-n dm-mx-w">{mdOpt.label ?? mdOpt.value}</Swap><Icon name="chev-d" size="xs" /></button></Tip>}

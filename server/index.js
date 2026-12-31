@@ -10,6 +10,7 @@ import { listDirectories, pickProjectFolder } from './directories.js';
 import { attachTerminal } from './terminal.js';
 import { detectClis } from './clis.js';
 import { listModels, openCodeSession } from './models.js';
+import { answer } from './answer.js';
 
 const isDev = process.argv.includes('--dev');
 const HOST = '127.0.0.1';
@@ -71,6 +72,8 @@ app.post('/api/opencode/session', express.json(), async (req, res) => {
     res.status(502).json({ error: 'Could not start OpenCode with this model.' });
   }
 });
+
+app.post('/api/answer', express.json({ limit: '1mb' }), answer);
 
 let pickingFolder = false;
 app.post('/api/projects/pick', async (req, res) => {

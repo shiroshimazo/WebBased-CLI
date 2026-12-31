@@ -55,3 +55,36 @@ export function pickProjectFolder(token) {
     headers: { 'x-website-cli-token': token },
   }, 'Could not open the folder picker.');
 }
+
+export async function* streamAnswer(token, body, signal) {
+  const response = await fetch('/api/answer', {
+    method: 'POST',
+    headers: { 'x-website-cli-token': token, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!response.ok) {
+    if (response.status === 404) throw new Error('Live answers require the updated server.');
+    if (response.status === 413) throw new Error('Message too large. Shorten it and try again.');
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.error || 'Could not start the answer.');
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) throw new Error('Connection closed before the answer finished.');
+      const lines = (pending + value).split('\n');
+      pending = lines.pop();
+      for (const line of lines) {
+        const event = JSON.parse(line);
+        if (event.error) throw new Error(event.error);
+        if (event.done) return;
+        if (event.text) yield event.text;
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+}

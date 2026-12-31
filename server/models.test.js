@@ -29,8 +29,9 @@ test('OpenCode receives a nested model ID and variant as JSON', async t => {
   await writeFile(path.join(dir, 'check.cjs'), [
     "const assert = require('node:assert/strict');",
     "assert.deepEqual(process.argv.slice(2,6), ['api','POST','/api/session','--data']);",
-    "assert.deepEqual(JSON.parse(process.argv[6]), {model:{providerID:'provider',id:'~org/model:free',variant:'high'}});",
-    "console.log(JSON.stringify({data:{id:'ses_test'}}));",
+    "const location = { directory: process.cwd() };",
+    "assert.deepEqual(JSON.parse(process.argv[6]), {location,model:{providerID:'provider',id:'~org/model:free',variant:'high'}});",
+    "console.log(JSON.stringify({data:{id:'ses_test',location}}));",
   ].join('\n'));
   await writeFile(path.join(dir, windows ? 'opencode.cmd' : 'opencode'),
     windows ? '@node check.cjs %*\r\n' : '#!/bin/sh\nnode check.cjs "$@"\n', { mode: 0o755 });

@@ -15,19 +15,17 @@ function Choice({ group, value, selected, onSelect, children }) {
   );
 }
 
-function LocalModelPicker({ clis, token, cwd, onLaunch }) {
+function LocalModelPicker({ clis, token, cwd, onLaunch, value, onChange }) {
   const group = useId();
   const menu = usePopover({ align: 'end' });
-  const [cli, setCli] = useState(clis[0]);
+  const { cli, model, effort } = value;
   const [catalog, setCatalog] = useState({});
-  const [selection, setSelection] = useState(null);
-  const [effort, setEffort] = useState('');
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const models = catalog[cli];
-  const model = selection ?? models?.[0]?.id ?? '';
-  const picked = models?.find(item => item.id === model);
+  const selected = model || (cli === 'claude' ? 'default' : '');
+  const picked = models?.find(item => item.id === selected);
   const filtered = models?.filter(item => (item.name + ' ' + item.id).toLowerCase().includes(query.trim().toLowerCase()));
 
   useEffect(() => {
@@ -42,15 +40,14 @@ function LocalModelPicker({ clis, token, cwd, onLaunch }) {
   }, [menu.open, cli, token]);
 
   function chooseModel(id) {
-    setSelection(id);
-    setEffort('');
+    onChange({ cli, model: id, effort: '' });
   }
 
   async function launch() {
     setBusy(true);
     try {
       const session = cli === 'opencode' && model ? await startOpenCode(token, model, effort, cwd) : null;
-      const command = launchCommand(cli, model, effort, session?.id);
+      const command = launchCommand(cli, selected, effort, session?.id);
       menu.close();
       onLaunch(command, cwd);
     } catch (err) {
@@ -60,7 +57,7 @@ function LocalModelPicker({ clis, token, cwd, onLaunch }) {
     }
   }
 
-  const label = picked?.name ?? names[cli] ?? 'Model';
+  const label = (picked && model ? picked.name : names[cli]) ?? 'Model';
   return (
     <>
       <button {...menu.trigger} type="button" className="dm-chip model-trigger" aria-haspopup="dialog"
@@ -75,18 +72,18 @@ function LocalModelPicker({ clis, token, cwd, onLaunch }) {
             <div className="picker-columns" inert={busy}>
               <div role="radiogroup" aria-label="Local CLI">
                 {clis.map(id => <Choice key={id} group={group + 'cli'} value={id} selected={cli}
-                  onSelect={id => { setCli(id); chooseModel(null); }}>{names[id]}</Choice>)}
+                  onSelect={id => onChange({ cli: id, model: '', effort: '' })}>{names[id]}</Choice>)}
               </div>
               <div className="picker-models">
                 {models?.length > 12 && <input type="search" aria-label="Search models" placeholder="Search models"
                   value={query} onChange={event => setQuery(event.target.value)} />}
                 <div role="radiogroup" aria-label="Model">
                   {!query && !models?.some(item => item.id === 'default') &&
-                    <Choice group={group + 'model'} value="" selected={model} onSelect={chooseModel}>CLI default</Choice>}
+                    <Choice group={group + 'model'} value="" selected={selected} onSelect={chooseModel}>CLI default</Choice>}
                   {!models && !error && <div role="status">Loading models...</div>}
                   {models && !filtered.length && <div role="status">{query ? 'No matches' : 'No models reported'}</div>}
                   {filtered?.map(item => (
-                    <Choice key={item.id} group={group + 'model'} value={item.id} selected={model} onSelect={chooseModel}>
+                    <Choice key={item.id} group={group + 'model'} value={item.id} selected={selected} onSelect={chooseModel}>
                       {item.id === 'default' ? 'Default' : item.name}
                       {cli === 'opencode' && <small>{item.id}</small>}
                     </Choice>
@@ -97,7 +94,7 @@ function LocalModelPicker({ clis, token, cwd, onLaunch }) {
             <div className="picker-efforts" role="radiogroup" aria-label="Reasoning effort" inert={busy}>
               <div className="dm-muted">Reasoning effort</div>
               {['', ...(picked?.efforts ?? [])].map(level => (
-                <Choice key={level} group={group + 'effort'} value={level} selected={effort} onSelect={setEffort}>
+                <Choice key={level} group={group + 'effort'} value={level} selected={effort} onSelect={level => onChange({ cli, model, effort: level })}>
                   {level === 'xhigh' ? 'Extra high' : level || 'Default'}
                 </Choice>
               ))}

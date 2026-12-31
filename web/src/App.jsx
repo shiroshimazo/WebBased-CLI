@@ -153,7 +153,7 @@ export default function App({ dark, onToggleTheme }) {
           >
             <HugeiconsIcon icon={collapsed ? LayoutAlignRightIcon : LayoutAlignLeftIcon} size={18} aria-hidden="true" />
           </button>
-          {!current.terminal && <span className="preview-label">Preview</span>}
+          {!current.terminal && <span className="project-label" title={current.cwd ?? config.home}>{current.cwd ?? config.home}</span>}
           <button
             type="button"
             className="btn btn-secondary view-toggle"

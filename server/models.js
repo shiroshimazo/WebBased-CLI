@@ -45,14 +45,31 @@ export async function listModels(cli) {
   throw new Error('Model list unavailable');
 }
 
-export async function openCodeSession(model, effort, cwd) {
+export async function openCodeSession(model, effort, cwd, mode) {
   // Only allow command-safe IDs, including nested provider paths.
-  if (typeof model !== 'string' || !/^[\w.-]+\/[\w./:+~-]+$/.test(model) ||
+  if (typeof model !== 'string' || (!(mode && !model) && !/^[\w.-]+\/[\w./:+~-]+$/.test(model)) ||
       typeof effort !== 'string' || !/^[\w-]*$/.test(effort)) throw new Error('Invalid model or variant');
   const split = model.indexOf('/');
-  const body = { model: { providerID: model.slice(0, split), id: model.slice(split + 1), variant: effort || undefined } };
-  const output = await run('opencode', ['api', 'POST', '/api/session', '--data', JSON.stringify(body)], '', cwd);
-  const id = JSON.parse(output).data?.id;
+  if (typeof cwd !== 'string' || !path.isAbsolute(cwd)) throw new Error('Invalid working directory');
+  const body = { location: { directory: cwd } };
+  if (model) body.model = { providerID: model.slice(0, split), id: model.slice(split + 1), variant: effort || undefined };
+  if (mode) {
+    body.agent = mode === 'edit' ? 'build' : 'plan';
+    body.permissions = [{ action: '*', resource: '*', effect: 'deny' }];
+    for (const action of ['read', 'glob', 'grep', ...(mode === 'edit' ? ['edit'] : [])]) {
+      body.permissions.push({ action, resource: '*', effect: 'allow' });
+    }
+  }
+  // cmd.exe expands shell characters even inside quoted JSON. Escape them as JSON code units.
+  const json = JSON.stringify(body).replace(/[^a-zA-Z0-9_./:+~*\\"\[\]{},-]/g,
+    char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
+  const output = await run('opencode', ['api', 'POST', '/api/session', '--data', json], '', cwd);
+  const { id, location } = JSON.parse(output).data;
+  if (!location?.directory || path.relative(cwd, location.directory)) throw new Error('Unexpected OpenCode directory');
   if (typeof id !== 'string' || !/^ses_[\w-]+$/.test(id)) throw new Error('Invalid session');
   return id;
+}
+
+export function interruptOpenCode(id, cwd) {
+  return run('opencode', ['api', 'POST', '/api/session/' + id + '/interrupt'], '', cwd);
 }

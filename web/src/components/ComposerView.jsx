@@ -1,29 +1,34 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Composer } from './designme/composer/Composer';
 import LocalModelPicker from './LocalModelPicker';
-
-const contexts = [
-  { value: 'Pricing v4', detail: 'Figma, 6 frames', icon: 'figma' },
-  { value: 'Checkout flow', detail: 'Figma, 4 frames', icon: 'figma' },
-  { value: 'Marketing site', detail: 'Code, main branch', icon: 'code' },
-];
-
-const samples = {
-  file: { label: 'Spacing notes.pdf', icon: 'file-text' },
-  figma: { label: 'Pricing / Desktop', icon: 'figma' },
-  shot: { label: 'Screenshot 10.42', icon: 'image' },
-};
+import { LiveAnswer } from './designme/live-answer/LiveAnswer';
+import { streamAnswer } from '../api';
 
 export default function ComposerView({ active, clis = [], token, cwd, onLaunch }) {
-  const [context, setContext] = useState(contexts[0].value);
+  const [selection, setSelection] = useState({ cli: clis[0], model: '', effort: '' });
   const [mode, setMode] = useState('ask');
-  const [files, setFiles] = useState([]);
   const [text, setText] = useState('');
   const [speech, setSpeech] = useState(null);
   const [micError, setMicError] = useState('');
   const [messages, setMessages] = useState([]);
-  const firstFrame = useRef(true);
+  const request = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const view = useRef(null);
+  const follow = useRef(true);
   const nextId = useRef(0);
+
+  useEffect(() => () => request.current?.abort(), []);
+
+  useEffect(() => {
+    if (!active) return;
+    const element = view.current;
+    const observer = new ResizeObserver(() => {
+      if (follow.current) element.scrollTop = element.scrollHeight;
+    });
+    observer.observe(element.firstElementChild);
+    return () => observer.disconnect();
+  }, [active]);
 
   useEffect(() => {
     if (!speech) return;
@@ -62,49 +67,62 @@ export default function ComposerView({ active, clis = [], token, cwd, onLaunch }
     }
   }
 
-  function load(file, fail = false) {
-    function update(status) {
-      setFiles(items => items.map(item => item.key === file.key ? { ...file, status } : item));
+  async function submit({ text: question }) {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    follow.current = true;
+    setBusy(true);
+    setError('');
+    const key = ++nextId.current;
+    const turn = { key, question, text: '', state: 'thinking', cli: selection.cli };
+    const history = [];
+    let remaining = 64000;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const item = messages[i];
+      if (!item.complete || item.cli !== selection.cli) continue;
+      remaining -= item.question.length + item.text.length;
+      if (remaining < 0) break;
+      history.unshift({ question: item.question, text: item.text });
     }
-    update('loading');
-    setTimeout(() => update(fail ? 'error' : 'ready'), 1000);
-  }
-
-  function add(kind) {
-    const file = { ...samples[kind], key: String(++nextId.current) };
-    setFiles(items => [...items, file]);
-    load(file, kind === 'figma' && firstFrame.current);
-    if (kind === 'figma') firstFrame.current = false;
-  }
-
-  function submit(message) {
-    const id = ++nextId.current;
-    const reply = {
-      ask: `Looking at ${context}. I won't change anything.`,
-      edit: `I'll make the changes on a new page in ${context}.`,
-      plan: `I'll write a plan for ${context} first, then wait for you.`,
-    }[mode];
-    setMessages(items => [...items.slice(-1), { ...message, id }]);
-    setTimeout(() => {
-      setMessages(items => items.map(item => item.id === id ? { ...item, reply } : item));
-    }, 1700);
+    setMessages(items => [...items, turn]);
+    function update(changes) {
+      setMessages(items => items.map(item => item.key === key ? { ...item, ...changes } : item));
+    }
+    let answer = '';
+    try {
+      if (!selection.cli) throw new Error('Install a supported CLI to send messages.');
+      const body = { ...selection, cwd, mode, question, history };
+      for await (const chunk of streamAnswer(token, body, controller.signal)) {
+        answer += chunk;
+        update({ state: 'answering', text: answer });
+      }
+      update({ state: 'done', complete: true });
+    } catch (err) {
+      update({ state: answer ? 'done' : 'waiting' });
+      setError(controller.signal.aborted ? 'Stopped.' : err.message);
+      if (!answer) setText(draft => draft || question);
+    } finally {
+      request.current = null;
+      setBusy(false);
+    }
   }
 
   return (
-    <section className="composer-view" aria-label="Composer preview" hidden={!active}>
+    <section ref={view} className="composer-view" aria-label="Composer" hidden={!active}
+      onScroll={({ currentTarget }) => {
+        follow.current = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < 60;
+      }}>
       <Composer
-        tools={<LocalModelPicker token={token} cwd={cwd} clis={clis} onLaunch={onLaunch} />}
-        contexts={contexts}
-        context={context}
-        onContextChange={setContext}
+        tools={<LocalModelPicker token={token} cwd={cwd} clis={clis} onLaunch={onLaunch}
+          value={selection} onChange={setSelection} />}
+        placeholder="Ask about this project"
         mode={mode}
         onModeChange={setMode}
         value={text}
         onValueChange={setText}
-        attachments={files}
-        onAttachmentsChange={setFiles}
-        onAdd={add}
-        onRetry={key => load(files.find(file => file.key === key))}
+        busy={busy}
+        onStop={() => request.current?.abort()}
         dictating={!!speech}
         onDictate={dictate}
         onDictationEnd={keep => {
@@ -115,15 +133,11 @@ export default function ComposerView({ active, clis = [], token, cwd, onLaunch }
           }
         }}
         onSubmit={submit}
-        thread={<>{messages.map(message => (
-          <Fragment key={message.id}>
-            <div className={message.text ? 'dm-bub' : 'dm-cpx-files'}>
-              {message.attachments.map(file => <span className="dm-fchip" key={file.key}>{file.label}</span>)}
-              {message.text && <div>{message.text}</div>}
-            </div>
-            <div className="dm-cpx-ag">{message.reply ?? 'Working...'}</div>
-          </Fragment>
-        ))}{micError && <div role="alert">{micError}</div>}</>}
+        thread={<>
+          {messages.length > 0 && <LiveAnswer turns={messages} />}
+          {error && <div role="alert">{error}</div>}
+          {micError && <div role="alert">{micError}</div>}
+        </>}
       />
     </section>
   );
