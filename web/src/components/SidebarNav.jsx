@@ -7,7 +7,9 @@ import { Remold, useConnectorMotion } from '@remold-ui/react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import './sidebar.css';
 
-const projectName = 'inventory-system';
+function folderName(cwd) {
+  return cwd ? cwd.split(/[\\/]/).pop() || cwd : 'Home';
+}
 
 function Icon({ icon, anchor }) {
   return (
@@ -21,11 +23,11 @@ function Highlight() {
   return <motion.span className="nav-highlight" layoutId="nav-active" aria-hidden="true" />;
 }
 
-function ProjectTree({ threads, active, select, trigger, expanded = true }) {
+function ProjectTree({ projectName, threads, active, select, trigger, expanded = true }) {
   const root = useRef(null);
   const tracking = useConnectorMotion(root);
   const flyout = !trigger;
-  const anchor = flyout ? 'menu-' + projectName : projectName;
+  const anchor = flyout ? 'menu-folder' : 'folder';
 
   return (
     <Remold.Connectors ref={root} className="nav-tree" radius={9} gap={3}>
@@ -58,9 +60,12 @@ function ProjectTree({ threads, active, select, trigger, expanded = true }) {
 }
 
 export default function SidebarNav({
-  collapsed, onCollapse, threads, active, onSelect, onNewSession, themeLabel, onToggleTheme,
+  collapsed, onCollapse, threads, active, onSelect, onNewSession, onAddProject, themeLabel, onToggleTheme,
 }) {
-  const [open, setOpen] = useState(true);
+  const [closed, setClosed] = useState({});
+  const [picking, setPicking] = useState(false);
+  const [error, setError] = useState('');
+  const projects = [...Map.groupBy(threads, thread => thread.cwd)];
   const [panel, setPanel] = useState('');
   const [query, setQuery] = useState('');
   const dialog = useRef(null);
@@ -76,11 +81,11 @@ export default function SidebarNav({
 
   if (!collapsed && flyout) setFlyout(null);
 
-  function show(button) {
+  function show(button, key) {
     clearTimeout(timer.current);
     trigger.current = button;
     const top = button.getBoundingClientRect().top - 6;
-    setFlyout({ top: Math.max(8, Math.min(top, window.innerHeight - 160)) });
+    setFlyout({ key, top: Math.max(8, Math.min(top, window.innerHeight - 160)) });
   }
 
   function dismiss() {
@@ -92,7 +97,7 @@ export default function SidebarNav({
   function select(thread) {
     if (thread) onSelect(thread);
     else onNewSession();
-    setOpen(true);
+    setClosed({});
     dialog.current.close();
     if (flyout) dismiss();
     if (window.matchMedia('(max-width: 800px)').matches) onCollapse();
@@ -118,10 +123,20 @@ export default function SidebarNav({
     );
   }
 
-  const expanded = !collapsed && open;
-  const reveal = (event) => show(event.currentTarget);
-  const matches = threads.filter(({ name: thread }) =>
-    (projectName + ' ' + thread).toLowerCase().includes(query.trim().toLowerCase())
+  async function addProject() {
+    setPicking(true);
+    setError('');
+    try {
+      if (await onAddProject()) setClosed({});
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setPicking(false);
+    }
+  }
+
+  const matches = threads.filter(({ name: thread, cwd }) =>
+    (folderName(cwd) + ' ' + thread).toLowerCase().includes(query.trim().toLowerCase())
   );
 
   return (
@@ -151,57 +166,76 @@ export default function SidebarNav({
             <p className="nav-empty">No pending requests</p>
           </>
         )}
-        <h2 className="nav-heading"><span>Projects</span></h2>
-        <motion.div
-          layout="position"
-          className="nav-project"
-          onBlur={(event) => {
-            if (flyout && !event.currentTarget.contains(event.relatedTarget)) setFlyout(null);
-          }}
-          onPointerEnter={() => clearTimeout(timer.current)}
-          onPointerLeave={() => {
-            if (flyout) timer.current = setTimeout(() => setFlyout(null), 140);
-          }}
-        >
-          <ProjectTree
-            threads={threads}
-            active={active}
-            select={select}
-            expanded={expanded}
-            trigger={
-              <button
-                type="button"
-                className="nav-row"
-                aria-label={projectName}
-                aria-expanded={expanded || Boolean(flyout)}
-                onPointerEnter={collapsed ? reveal : undefined}
-                onFocus={collapsed ? reveal : undefined}
-                onClick={collapsed ? reveal : () => setOpen(!open)}
-              >
-                {!expanded && <Highlight />}
-                {collapsed && !flyout && <motion.span layoutId={projectName} className="nav-tile" />}
-                <Icon icon={Folder02Icon} anchor={projectName} />
-                <span className="nav-label">{projectName}</span>
-                {!collapsed && <HugeiconsIcon icon={ArrowRight01Icon} className="nav-arrow" size={14} aria-hidden="true" />}
-              </button>
-            }
-          />
-          <AnimatePresence>
-            {flyout && (
-              <motion.div
-                role="group"
-                aria-label={projectName}
-                layoutId={projectName}
-                className="nav-flyout"
-                style={{ top: flyout.top, borderRadius: 16 }}
-                exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                onPointerEnter={() => clearTimeout(timer.current)}
-              >
-                <ProjectTree threads={threads} active={active} select={select} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
+        <h2 className="nav-heading">
+          <span>Projects</span>
+          <button className="nav-add-project" type="button" aria-label="Add project" title="Add project" disabled={picking} onClick={addProject}>
+            <HugeiconsIcon icon={PlusIcon} size={18} strokeWidth={2.5} aria-hidden="true" />
+          </button>
+        </h2>
+        {error && <p className="nav-empty" role="alert">{error}</p>}
+        {projects.map(([cwd, projectThreads], index) => {
+          const projectName = folderName(cwd);
+          const projectKey = 'project-' + index;
+          const expanded = !collapsed && !closed[projectKey];
+          const showing = flyout?.key === projectKey;
+          const isCurrent = projectThreads.some(thread => thread.name === active);
+          const reveal = event => show(event.currentTarget, projectKey);
+          return (
+            <motion.div
+              key={projectKey}
+              layout="position"
+              className="nav-project"
+              onBlur={(event) => {
+                if (showing && !event.currentTarget.contains(event.relatedTarget)) setFlyout(null);
+              }}
+              onPointerEnter={() => clearTimeout(timer.current)}
+              onPointerLeave={() => {
+                if (showing) timer.current = setTimeout(() => setFlyout(null), 140);
+              }}
+            >
+              <ProjectTree
+                threads={projectThreads}
+                projectName={projectName}
+                active={active}
+                select={select}
+                expanded={expanded}
+                trigger={
+                  <button
+                    type="button"
+                    className="nav-row"
+                    title={cwd ?? projectName}
+                    aria-label={projectName}
+                    aria-expanded={expanded || showing}
+                    onPointerEnter={collapsed ? reveal : undefined}
+                    onFocus={collapsed ? reveal : undefined}
+                    onClick={collapsed ? reveal : () => setClosed({ ...closed, [projectKey]: expanded })}
+                  >
+                    {!expanded && isCurrent && <Highlight />}
+                    {collapsed && !showing && <motion.span layoutId={projectKey} className="nav-tile" />}
+                    <Icon icon={Folder02Icon} anchor="folder" />
+                    <span className="nav-label">{projectName}</span>
+                    {!collapsed && <HugeiconsIcon icon={ArrowRight01Icon} className="nav-arrow" size={14} aria-hidden="true" />}
+                  </button>
+                }
+              />
+              <AnimatePresence>
+                {showing && (
+                  <motion.div
+                    role="group"
+                    aria-label={projectName}
+                    layoutId={projectKey}
+                    className="nav-flyout"
+                    style={{ top: flyout.top, borderRadius: 16 }}
+                    exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                    onPointerEnter={() => clearTimeout(timer.current)}
+                  >
+                    <ProjectTree projectName={projectName} threads={projectThreads} active={active} select={select} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          );
+        })}
         <h2 className="nav-heading nav-tools"><span>Tools</span></h2>
         {action('Skills and MCP', Layers01Icon)}
         {action('Usage', Analytics03Icon)}
@@ -213,9 +247,9 @@ export default function SidebarNav({
             <>
               <input type="search" autoFocus aria-label="Search projects and threads" placeholder="Search projects and threads"
                 value={query} onChange={(event) => setQuery(event.target.value)} />
-              {matches.length ? <h3>{projectName}</h3> : <p>No matching projects or threads.</p>}
-              {matches.map(({ name: thread }) => (
-                <button className="nav-row" key={thread} type="button" onClick={() => select(thread)}>{thread}</button>
+              {!matches.length && <p>No matching projects or threads.</p>}
+              {matches.map(({ name: thread, cwd }) => (
+                <button className="nav-row" key={thread} type="button" onClick={() => select(thread)} title={cwd}>{folderName(cwd)} / {thread}</button>
               ))}
             </>
           )}

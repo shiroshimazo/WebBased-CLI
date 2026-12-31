@@ -225,8 +225,8 @@ export function Composer({
             <Tip label="Attach a file or a frame" off={pop === 'plus'}><button type="button" className="dm-ib dm-cpx-add dm-mx-press" aria-label="Attach" {...trigger('plus')}><HugeiconsIcon icon={AttachmentIcon} size={18} aria-hidden="true" /></button></Tip>
             {ctxOpt && <Tip label="What the agent works on" off={pop === 'ctx'}><button type="button" className="dm-chip dm-cpx-ctx dm-mx-ic" {...trigger('ctx')}><SwapIcon id={ctxOpt.value}><Icon name={ctxOpt.icon ?? 'folder'} /></SwapIcon><Swap className="dm-cpx-ctx-n dm-mx-w">{ctxOpt.label ?? ctxOpt.value}</Swap><Icon name="chev-d" size="xs" /></button></Tip>}
             <span className="dm-sp" />
-            {tools}
             {mdOpt && <Tip label="What the agent may do" off={pop === 'mode'}><button type="button" className="dm-chip dm-cpx-mode dm-mx-ic" {...trigger('mode')}><SwapIcon id={mdOpt.value}><Icon name={mdOpt.icon ?? 'edit'} /></SwapIcon><Swap className="dm-cpx-mode-n dm-mx-w">{mdOpt.label ?? mdOpt.value}</Swap><Icon name="chev-d" size="xs" /></button></Tip>}
+            {tools}
             {onDictate && <Tip label="Dictate"><button type="button" className="dm-ib dm-cpx-mic dm-mx-press" aria-label="Dictate" onClick={onDictate}><HugeiconsIcon icon={Mic02Icon} size={18} aria-hidden="true" /></button></Tip>}
             {/* send and stop are one button, so its arrow and its square crossfade as the agent starts and stops */}
             <Tip label={busy ? 'Stop' : 'Send'} kbd={busy ? undefined : '↵'}><button type="button" className="dm-cpx-send dm-mx-ic" aria-label={busy ? 'Stop' : 'Send'} disabled={!busy && !canSend} onClick={busy ? onStop : submit}><SwapIcon id={busy ? 'stop' : 'up'}>{busy ? <Icon name="stop" /> : <HugeiconsIcon icon={SendIcon} size={18} aria-hidden="true" />}</SwapIcon></button></Tip>

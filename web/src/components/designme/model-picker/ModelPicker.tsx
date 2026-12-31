@@ -88,7 +88,7 @@ export function ModelPicker({
   const [cur, setCur] = useControllable(value, defaultValue ?? models[0]?.id ?? '', onValueChange);
   const [eff, setEff] = useControllable(effort, defaultEffort ?? efforts[Math.min(2, efforts.length - 1)]?.label ?? '', onEffortChange);
   // thinking effort is a small dropdown under the list
-  const effMenu = usePopover({ align: 'end' });
+  const effMenu = usePopover({ align: 'end', side: label === null ? 'up' : undefined });
   const [isOpen, setOpen] = useControllable(open, defaultOpen, onOpenChange);
   // each time it opens, its rows settle one after another (dm-mx-play), but not as it first appears
   const [play, setPlay] = useState(false), seen = useRef(false);
@@ -119,7 +119,7 @@ export function ModelPicker({
 
   return (
     <div ref={root} data-dm="" className={cx('dm-mpk', className)} onKeyDown={e => { if (e.key === 'Escape' && isOpen) { setOpen(false); trigger.current?.focus(); } }}>
-      <div className="dm-mpk-top">
+      {label !== null && <div className="dm-mpk-top">
         <span className="dm-muted dm-mpk-lb">{label}</span>
         {/* its mark crossfades to the new model's, and its box eases to the new words' width (motion pieces) */}
         <button ref={trigger} type="button" className="dm-mpk-tr dm-mx-press dm-mx-ic" aria-haspopup="true" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
@@ -128,7 +128,7 @@ export function ModelPicker({
           <Swap className="dm-mpk-ef dm-muted dm-mx-w">{eff}</Swap>
           <Icon name="chev-d" size="xs" />
         </button>
-      </div>
+      </div>}
       <Fold open={isOpen} className="dm-mpk-fold">
         <div className="dm-mpk-p dm-panel">
           <div className="dm-mpk-hd" aria-hidden="true"><span /><span /><span>Speed</span><span>Quality</span><span>Cost</span></div>

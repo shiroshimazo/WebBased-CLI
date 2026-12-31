@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { listDirectories } from './directories.js';
+import { listDirectories, pickProjectFolder } from './directories.js';
 import { attachTerminal } from './terminal.js';
 import { detectClis } from './clis.js';
 
@@ -43,12 +43,29 @@ app.get('/api/config', async (req, res) => {
   res.json({ token, home: os.homedir(), clis: await detectClis() });
 });
 
-app.get('/api/directories', async (req, res) => {
+app.use('/api', (req, res, next) => {
   if (!tokenMatches(req.get('x-website-cli-token'))) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
   }
 
+  next();
+});
+
+let pickingFolder = false;
+app.post('/api/projects/pick', async (req, res) => {
+  if (pickingFolder) return res.status(409).json({ error: 'A folder dialog is already open.' });
+  pickingFolder = true;
+  try {
+    res.json({ path: await pickProjectFolder() });
+  } catch {
+    res.status(500).json({ error: 'Could not select a project folder. Check Windows folder access and try again.' });
+  } finally {
+    pickingFolder = false;
+  }
+});
+
+app.get('/api/directories', async (req, res) => {
   try {
     res.json(await listDirectories(req.query.path));
   } catch (err) {

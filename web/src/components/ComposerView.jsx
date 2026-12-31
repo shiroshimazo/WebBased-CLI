@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Composer } from './designme/composer/Composer';
+import { usePopover } from './designme/lib/popover';
+import { Icon } from './designme/lib/icons';
 import { ModelPicker } from './designme/model-picker/ModelPicker';
 
 const providers = [
@@ -31,28 +33,41 @@ function LocalModelPicker({ clis, onLaunch }) {
   const models = providers.filter(provider => clis.includes(provider.id));
   const [selected, setSelected] = useState(models[0]?.id);
   const [effort, setEffort] = useState('Default');
-  if (!models.length) {
-    return <p className="status-hint" role="status">No local CLI found. Add Codex, Claude Code or OpenCode to PATH and restart Termyx.</p>;
-  }
+  const menu = usePopover({ align: 'end' });
   const picked = models.find(model => model.id === selected) ?? models[0];
-  const configurable = picked.id !== 'opencode';
+  const configurable = picked?.id !== 'opencode';
   const level = configurable ? effort : 'Default';
   return (
-    <div className="local-picker">
-      <ModelPicker
-        label="Model for new terminal"
-        models={models}
-        value={picked.id}
-        onValueChange={setSelected}
-        efforts={configurable ? efforts : efforts.slice(0, 1)}
-        effort={level}
-        onEffortChange={setEffort}
-        note={`Detected ${picked.name} · ${level} thinking`}
-      />
-      <button type="button" className="btn btn-secondary" onClick={() => onLaunch(launchCommand(picked.id, level))}>
-        Open {picked.name} in new terminal
+    <>
+      <button {...menu.trigger} type="button" className="dm-chip model-trigger" aria-haspopup="dialog"
+        aria-label={picked ? 'Model picker, ' + picked.name : 'Model picker'}>
+        <Icon name="cpu" />
+        <span>{picked?.name ?? 'Model'}</span>
+        <Icon name="chev-d" size="xs" />
       </button>
-    </div>
+      <div {...menu.pop} className={menu.pop.className + ' local-picker'} role="dialog" aria-label="Model picker">
+        {!picked ? (
+          <p role="status">No local CLI found. Add Codex, Claude Code or OpenCode to PATH and restart Termyx.</p>
+        ) : (
+          <>
+            <ModelPicker
+              label={null}
+              open
+              models={models}
+              value={picked.id}
+              onValueChange={setSelected}
+              efforts={configurable ? efforts : efforts.slice(0, 1)}
+              effort={level}
+              onEffortChange={setEffort}
+              note={`Detected ${picked.name} · ${level} thinking`}
+            />
+            <button type="button" className="btn btn-secondary" onClick={() => { menu.close(); onLaunch(launchCommand(picked.id, level)); }}>
+              Open {picked.name} in new terminal
+            </button>
+          </>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -119,8 +134,8 @@ export default function ComposerView({ active, clis = [], onLaunch }) {
 
   return (
     <section className="composer-view" aria-label="Composer preview" hidden={!active}>
-      <LocalModelPicker clis={clis} onLaunch={onLaunch} />
       <Composer
+        tools={<LocalModelPicker clis={clis} onLaunch={onLaunch} />}
         contexts={contexts}
         context={context}
         onContextChange={setContext}

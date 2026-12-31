@@ -16,6 +16,8 @@ test('composer starts empty and hides inactive sessions', async (t) => {
   assert.match(render(false), /^<section [^>]*hidden/);
   assert.match(html, /No local CLI found/);
   const picker = render(true, ['claude', 'opencode']);
+  assert.match(picker, /aria-expanded="false" aria-haspopup="dialog"[^>]*aria-label="Model picker, Claude Code"/);
+  assert.ok(picker.indexOf('model-trigger') < picker.indexOf('aria-label="Dictate"'));
   assert.match(picker, /role="radiogroup"/);
   assert.match(picker, /Open Claude Code in new terminal/);
   assert.match(picker, /OpenCode/);
@@ -24,4 +26,16 @@ test('composer starts empty and hides inactive sessions', async (t) => {
   assert.equal(launchCommand('claude', 'Medium'), 'claude --effort medium');
   assert.equal(launchCommand('opencode', 'Default'), 'opencode');
   assert.throws(() => launchCommand('claude', 'Low; echo test'));
+});
+
+test('sidebar groups sessions by full project path', async t => {
+  const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
+  t.after(() => server.close());
+  const { default: SidebarNav } = await server.ssrLoadModule('/src/components/SidebarNav.jsx');
+  const threads = ['C:/work/app', 'D:/work/app', 'C:/work/app'].map((cwd, i) => ({ cwd, name: 'Session ' + i }));
+  const html = renderToStaticMarkup(createElement(SidebarNav, { threads, active: 'Session 2', collapsed: false }));
+  assert.match(html, /aria-label="Add project"/);
+  assert.equal(html.match(/aria-label="app"/g).length, 2);
+  assert.ok(html.indexOf('Session 2') < html.indexOf('D:/work/app'));
+  assert.match(html, /aria-current="page"/);
 });

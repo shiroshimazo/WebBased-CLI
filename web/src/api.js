@@ -31,3 +31,10 @@ async function request(url, options, fallback) {
 export function getConfig() {
   return request('/api/config', { headers: { Accept: 'application/json' } }, 'Could not load the app configuration.');
 }
+
+export function pickProjectFolder(token) {
+  return request('/api/projects/pick', {
+    method: 'POST',
+    headers: { 'x-website-cli-token': token },
+  }, 'Could not open the folder picker.');
+}

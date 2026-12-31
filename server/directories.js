@@ -1,6 +1,30 @@
 import { readdir, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const folderDialog = `
+  $ErrorActionPreference = 'Stop'
+  Add-Type -AssemblyName System.Windows.Forms
+  [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+  $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
+  $dialog.Description = 'Select a project folder for Termyx'
+  $dialog.ShowNewFolderButton = $false
+  try {
+    if ($dialog.ShowDialog() -eq 'OK') { [Console]::Write($dialog.SelectedPath) }
+  } finally { $dialog.Dispose() }
+`;
+
+export async function pickProjectFolder() {
+  const { stdout } = await promisify(execFile)('powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-STA', '-Command', folderDialog], { windowsHide: true });
+  if (!stdout) return null;
+  if (!path.isAbsolute(stdout) || !(await stat(stdout)).isDirectory()) {
+    throw createError(400, 'Select an existing folder.');
+  }
+  return path.normalize(stdout);
+}
 
 const CONTROL_CHARS = /[\u0000-\u001f]/;
 const WINDOWS_INVALID_CHARS = /[<>"|?*\u0000-\u001f]/;
