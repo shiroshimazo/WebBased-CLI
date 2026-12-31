@@ -283,7 +283,7 @@ export default function SidebarNav({
         <h2 className="nav-heading">
           <span>Projects</span>
           <button className="nav-add-project" type="button" aria-label="Add project" title="Add project" disabled={picking} onClick={addProject}>
-            <HugeiconsIcon icon={PlusIcon} size={18} strokeWidth={2.5} aria-hidden="true" />
+            +
           </button>
         </h2>
         {error && <p className="nav-empty" role="alert">{error}</p>}

@@ -152,6 +152,7 @@ button.nav-row.nav-new-session {
 }
 
 .nav-add-project {
+  font: inherit;
   order: 1;
   display: grid;
   place-items: center;
